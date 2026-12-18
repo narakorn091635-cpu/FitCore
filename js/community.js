@@ -154,6 +154,8 @@
   let activeMainTab = 'buddy-match'; // 'buddy-match' | 'chat'
   let activeChatRoom = 'global';     // 'global' | buddyId
   let toastTimer = null;
+  let lastAnimatedMsgId = null;
+  const typingRooms = {};
   const pendingTimers = {};
 
   /** สร้างข้อมูลเริ่มต้นสำหรับ localStorage */
@@ -431,7 +433,7 @@
         actionHtml =
           '<div class="status-banner matched">✅ จับคู่สำเร็จแล้ว (Buddy)</div>' +
           '<div class="buddy-actions-row">' +
-            '<button type="button" class="btn-primary btn-sm" data-action="open-chat" data-id="' + b.id + '">💬 แชทส่วนตัว</button>' +
+            '<button type="button" class="btn-primary btn-orange btn-sm" data-action="open-chat" data-id="' + b.id + '">💬 ทักแชทส่วนตัว</button>' +
             '<button type="button" class="btn-outline btn-sm" data-action="unmatch" data-id="' + b.id + '">ยกเลิกจับคู่</button>' +
           '</div>';
       } else if (status === 'pending') {
@@ -440,7 +442,7 @@
           '<button type="button" class="btn-outline btn-sm btn-block" disabled style="opacity:0.65; cursor:wait;">กำลังรอเพื่อนตอบรับ</button>';
       } else {
         actionHtml =
-          '<button type="button" class="btn-primary btn-sm btn-block" data-action="request" data-id="' + b.id + '">🤝 ส่งคำขอจับคู่</button>';
+          '<button type="button" class="btn-primary btn-orange btn-sm btn-block" data-action="request" data-id="' + b.id + '">🤝 ส่งคำขอจับคู่</button>';
       }
 
       const cardClasses = [
@@ -507,6 +509,9 @@
     state.matchStatuses[buddyId] = { status: 'pending', updatedAt: Date.now() };
     saveState(state);
     renderBuddyMatch();
+    if (activeMainTab === 'chat') {
+      renderChatSection();
+    }
     showToast('📨 ส่งคำขอจับคู่ถึง ' + buddy.name + ' แล้ว กำลังรอการตอบรับ...');
 
     if (pendingTimers[buddyId]) clearTimeout(pendingTimers[buddyId]);
@@ -639,7 +644,7 @@
       if (inputEl) inputEl.placeholder = 'พิมพ์ข้อความส่วนตัวถึง ' + buddy.name + '...';
     }
 
-    if (messages.length === 0) {
+    if (messages.length === 0 && !typingRooms[activeChatRoom]) {
       messagesEl.innerHTML =
         '<div class="empty-state-box">' +
           '<div class="empty-state-icon">💬</div>' +
@@ -648,21 +653,132 @@
       return;
     }
 
-    messagesEl.innerHTML = messages.map(function (msg) {
+    const msgHtml = messages.map(function (msg) {
       const isMe = msg.senderId === 'me';
+      const senderBuddy = isMe ? null : getBuddyById(msg.senderId);
+      const avatarSymbol = isMe ? '⚔️' : (senderBuddy ? senderBuddy.avatar : '🛡️');
+      const shouldAnimate = msg.id && msg.id === lastAnimatedMsgId;
+
       return (
-        '<div class="chat-msg-row ' + (isMe ? 'is-me' : 'is-other') + '">' +
-          '<div class="chat-msg-sender">' +
-            '<strong>' + escapeHtml(msg.senderName) + '</strong>' +
-            '<span class="badge badge-primary" style="padding: 1px 6px; font-size: 0.68rem;">Lv.' + (msg.senderLevel || 1) + '</span>' +
+        '<div class="chat-msg-row ' + (isMe ? 'is-me' : 'is-other') + (shouldAnimate ? ' msg-slide-in' : '') + '">' +
+          '<div class="chat-msg-avatar" aria-hidden="true">' + avatarSymbol + '</div>' +
+          '<div class="chat-msg-content">' +
+            '<div class="chat-msg-sender">' +
+              '<strong>' + escapeHtml(msg.senderName) + '</strong>' +
+              '<span class="badge badge-primary" style="padding: 1px 6px; font-size: 0.68rem;">Lv.' + (msg.senderLevel || 1) + '</span>' +
+            '</div>' +
+            '<div class="chat-bubble">' + escapeHtml(msg.text) + '</div>' +
+            '<div class="chat-msg-time">' + escapeHtml(msg.timestamp || '') + '</div>' +
           '</div>' +
-          '<div class="chat-bubble">' + escapeHtml(msg.text) + '</div>' +
-          '<div class="chat-msg-time">' + escapeHtml(msg.timestamp || '') + '</div>' +
         '</div>'
       );
     }).join('');
 
+    let typingHtml = '';
+    if (typingRooms[activeChatRoom]) {
+      const typingName = typingRooms[activeChatRoom];
+      typingHtml =
+        '<div class="chat-msg-row is-other msg-slide-in">' +
+          '<div class="chat-msg-avatar" aria-hidden="true">💬</div>' +
+          '<div class="chat-msg-content">' +
+            '<div class="chat-msg-sender"><strong>' + escapeHtml(typingName) + '</strong> กำลังพิมพ์...</div>' +
+            '<div class="typing-bubble" aria-label="กำลังพิมพ์ข้อความ">' +
+              '<span class="typing-dot"></span>' +
+              '<span class="typing-dot"></span>' +
+              '<span class="typing-dot"></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    messagesEl.innerHTML = msgHtml + typingHtml;
     messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  /** แสดงผลรายชื่อบัดดี้และสมาชิกออนไลน์ฝั่งขวา (Discord Buddy Roster) */
+  function renderChatRoster(state) {
+    const rosterEl = document.getElementById('chat-buddy-roster');
+    if (!rosterEl) return;
+
+    const matchedList = [];
+    const inviteList = [];
+
+    MOCK_BUDDIES.slice().sort(function (a, b) {
+      return Number(b.online) - Number(a.online) || b.level - a.level;
+    }).forEach(function (buddy) {
+      const status = getMatchStatus(state, buddy.id);
+      if (status === 'matched') {
+        matchedList.push(buddy);
+      } else {
+        inviteList.push({ buddy: buddy, status: status });
+      }
+    });
+
+    const onlineCount = MOCK_BUDDIES.filter(function (b) { return b.online; }).length;
+
+    const matchedHtml = matchedList.length > 0
+      ? matchedList.map(function (b) {
+          return (
+            '<div class="roster-member-item">' +
+              '<div class="roster-member-left">' +
+                '<span class="roster-avatar" aria-hidden="true">' +
+                  b.avatar +
+                  '<span class="online-dot' + (b.online ? ' online' : '') + '"></span>' +
+                '</span>' +
+                '<div class="roster-info">' +
+                  '<div class="roster-name">' +
+                    '<span class="status-dot-inline' + (b.online ? ' online' : '') + '"></span>' +
+                    '<span>' + escapeHtml(b.name) + '</span>' +
+                  '</div>' +
+                  '<div class="roster-sub">สาย ' + escapeHtml(b.goal) + ' • ' + (b.online ? 'ออนไลน์' : 'ออฟไลน์') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn-primary btn-orange btn-sm" data-action="open-chat" data-id="' + b.id + '">ทักแชท</button>' +
+            '</div>'
+          );
+        }).join('')
+      : '<div class="text-muted" style="font-size:0.8rem; padding: 6px 2px;">ยังไม่มีบัดดี้ กดชวนด้านล่างได้เลย!</div>';
+
+    const inviteHtml = inviteList.map(function (entry) {
+      const b = entry.buddy;
+      const isPending = entry.status === 'pending';
+      const actionBtn = isPending
+        ? '<button type="button" class="btn-outline btn-sm" disabled style="opacity:0.7; cursor:wait;">รอตอบรับ</button>'
+        : '<button type="button" class="btn-primary btn-orange btn-sm" data-action="request" data-id="' + b.id + '">ชวนเป็นบัดดี้</button>';
+
+      return (
+        '<div class="roster-member-item">' +
+          '<div class="roster-member-left">' +
+            '<span class="roster-avatar" aria-hidden="true">' +
+              b.avatar +
+              '<span class="online-dot' + (b.online ? ' online' : '') + '"></span>' +
+            '</span>' +
+            '<div class="roster-info">' +
+              '<div class="roster-name">' +
+                '<span class="status-dot-inline' + (b.online ? ' online' : '') + '"></span>' +
+                '<span>' + escapeHtml(b.name) + '</span>' +
+              '</div>' +
+              '<div class="roster-sub">Lv.' + b.level + ' • สาย ' + escapeHtml(b.goal) + '</div>' +
+            '</div>' +
+          '</div>' +
+          actionBtn +
+        '</div>'
+      );
+    }).join('');
+
+    rosterEl.innerHTML =
+      '<div class="roster-header">' +
+        '<span style="font-family:var(--font-heading); font-weight:600; font-size:0.95rem;">👥 รายชื่อบัดดี้</span>' +
+        '<span class="badge badge-success"><span class="status-dot-inline online" style="margin-right:4px;"></span>ออนไลน์ ' + onlineCount + '</span>' +
+      '</div>' +
+      '<div>' +
+        '<div class="chat-section-label"><span>บัดดี้ของคุณ</span><span>' + matchedList.length + '</span></div>' +
+        '<div class="roster-list">' + matchedHtml + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="chat-section-label"><span>สมาชิกในคอมมูนิตี้</span><span>' + inviteList.length + '</span></div>' +
+        '<div class="roster-list">' + inviteHtml + '</div>' +
+      '</div>';
   }
 
   /** แสดงผลแท็บ 2: Chat ทั้งหมด */
@@ -671,6 +787,7 @@
     renderSummaries(state);
     renderChatSidebar(state);
     renderActiveChatWindow(state);
+    renderChatRoster(state);
   }
 
   /** ส่งข้อความใหม่ลงห้องแชทปัจจุบันและบันทึกลง localStorage */
@@ -700,6 +817,7 @@
       state.privateMessages[targetRoom].push(newMsg);
     }
 
+    lastAnimatedMsgId = newMsg.id;
     saveState(state);
     renderChatSection();
     scheduleSimulatedReply(targetRoom);
@@ -707,37 +825,61 @@
 
   /** จำลองข้อความตอบกลับเพื่อให้ห้องแชทดูมีชีวิตชีวาและบันทึกลง localStorage */
   function scheduleSimulatedReply(roomKey) {
-    setTimeout(function () {
-      const latest = loadState();
-      if (roomKey === 'global') {
-        const pick = GLOBAL_AUTO_REPLIES[Math.floor(Math.random() * GLOBAL_AUTO_REPLIES.length)];
+    if (roomKey === 'global') {
+      const pick = GLOBAL_AUTO_REPLIES[Math.floor(Math.random() * GLOBAL_AUTO_REPLIES.length)];
+      typingRooms[roomKey] = pick.name;
+      if (activeMainTab === 'chat') renderActiveChatWindow(loadState());
+
+      setTimeout(function () {
+        delete typingRooms[roomKey];
+        const latest = loadState();
+        const replyId = 'auto_g_' + Date.now();
         latest.globalMessages.push({
-          id: 'auto_g_' + Date.now(),
+          id: replyId,
           senderId: 'npc_global',
           senderName: pick.name,
           senderLevel: pick.level,
           text: pick.text,
           timestamp: getCurrentTimeStr()
         });
-      } else {
-        const buddy = getBuddyById(roomKey);
-        if (!buddy || getMatchStatus(latest, roomKey) !== 'matched') return;
+        lastAnimatedMsgId = replyId;
+        saveState(latest);
+        if (activeMainTab === 'chat') {
+          renderChatSection();
+        }
+      }, 950);
+    } else {
+      const buddy = getBuddyById(roomKey);
+      if (!buddy) return;
+      typingRooms[roomKey] = buddy.name;
+      if (activeMainTab === 'chat') renderActiveChatWindow(loadState());
+
+      setTimeout(function () {
+        delete typingRooms[roomKey];
+        const latest = loadState();
+        const currentBuddy = getBuddyById(roomKey);
+        if (!currentBuddy || getMatchStatus(latest, roomKey) !== 'matched') {
+          if (activeMainTab === 'chat') renderActiveChatWindow(latest);
+          return;
+        }
         const replyText = PRIVATE_AUTO_REPLIES[Math.floor(Math.random() * PRIVATE_AUTO_REPLIES.length)];
         if (!latest.privateMessages[roomKey]) latest.privateMessages[roomKey] = [];
+        const replyId = 'auto_p_' + Date.now();
         latest.privateMessages[roomKey].push({
-          id: 'auto_p_' + Date.now(),
-          senderId: buddy.id,
-          senderName: buddy.name,
-          senderLevel: buddy.level,
+          id: replyId,
+          senderId: currentBuddy.id,
+          senderName: currentBuddy.name,
+          senderLevel: currentBuddy.level,
           text: replyText,
           timestamp: getCurrentTimeStr()
         });
-      }
-      saveState(latest);
-      if (activeMainTab === 'chat') {
-        renderChatSection();
-      }
-    }, 950);
+        lastAnimatedMsgId = replyId;
+        saveState(latest);
+        if (activeMainTab === 'chat') {
+          renderChatSection();
+        }
+      }, 950);
+    }
   }
 
   /** สลับระหว่าง 2 แท็บหลัก (Buddy Match / Chat) */
@@ -874,6 +1016,27 @@
         renderChatSection();
         const inputEl = document.getElementById('chat-input');
         if (inputEl) inputEl.focus();
+      });
+    }
+
+    // Event Delegation สำหรับรายชื่อบัดดี้ฝั่งขวา (ทักแชท / ชวนเป็นบัดดี้)
+    const chatRoster = document.getElementById('chat-buddy-roster');
+    if (chatRoster) {
+      chatRoster.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const buddyId = btn.getAttribute('data-id');
+        if (!buddyId) return;
+
+        if (action === 'request') {
+          sendMatchRequest(buddyId);
+        } else if (action === 'open-chat') {
+          activeChatRoom = buddyId;
+          renderChatSection();
+          const inputEl = document.getElementById('chat-input');
+          if (inputEl) inputEl.focus();
+        }
       });
     }
 
