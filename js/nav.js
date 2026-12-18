@@ -99,11 +99,11 @@
         '<div class="sidebar-player-box">' +
           '<div class="sidebar-player-top">' +
             '<span class="sidebar-player-name">' + escapeHtml(user.name) + '</span>' +
-            '<span class="badge badge-primary">Lv.' + user.level + '</span>' +
+            '<span class="badge badge-primary font-num">Lv.' + user.level + '</span>' +
           '</div>' +
           '<div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary); margin-bottom:6px;">' +
             '<span>เป้าหมาย: ' + escapeHtml(user.goal) + '</span>' +
-            '<span>' + user.exp + ' / ' + user.maxExp + ' EXP</span>' +
+            '<span class="font-num">' + user.exp + ' / ' + user.maxExp + ' EXP</span>' +
           '</div>' +
           '<div class="progress-bar">' +
             '<div class="progress-fill" style="width:' + expPercent + '%"></div>' +
