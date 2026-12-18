@@ -76,6 +76,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  background-color: var(--bg-main);
 }
 
 body {
@@ -933,6 +934,109 @@ img {
 .mb-1 { margin-bottom: 8px; }
 .mb-2 { margin-bottom: 16px; }
 .mb-3 { margin-bottom: 24px; }
+
+/* --------------------------------------------------------------------------
+   13. Page & Tab Transitions (แอนิเมชันเปลี่ยนหน้าและสลับแท็บ)
+   -------------------------------------------------------------------------- */
+@keyframes fc-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ตอนเปิดหน้าเว็บใหม่ ให้เนื้อหาหลักค่อยๆ เฟดขึ้นพร้อมเลื่อนขึ้นเบาๆ */
+main,
+.main-content,
+.content-area {
+  animation: fc-page-enter 0.3s ease-out both;
+}
+
+/* ตอนกดเปลี่ยนหน้าใน Sidebar ให้หน้าเดิมเฟดจางออกก่อนเปลี่ยน URL */
+.fc-page-leaving {
+  opacity: 0 !important;
+  transform: translateY(6px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+  pointer-events: none;
+}
+
+/* Smooth Tab Buttons + เส้นขีดสีฟ้า Cyan สไลด์/ขยายเมื่อ Active */
+.auth-tab-btn,
+.tab-btn,
+.main-tab-btn,
+.section-tab-btn,
+.chat-room-btn {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-tab-btn,
+.tab-btn,
+.main-tab-btn,
+.section-tab-btn {
+  position: relative;
+}
+
+.auth-tab-btn::after,
+.tab-btn::after,
+.main-tab-btn::after,
+.section-tab-btn::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--accent-cyan), var(--energy-end));
+  box-shadow: 0 0 10px var(--accent-glow);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-tab-btn.active::after,
+.tab-btn.active::after,
+.main-tab-btn.active::after,
+.section-tab-btn.active::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* แอนิเมชันเนื้อหาตอนสลับแท็บ */
+@keyframes fc-tab-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fc-tab-slide {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.fc-tab-enter {
+  animation: fc-tab-enter 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.fc-tab-slide {
+  animation: fc-tab-slide 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
 
 /* รองรับผู้ที่ปิดแอนิเมชันในระบบปฏิบัติการ */
 @media (prefers-reduced-motion: reduce) {
