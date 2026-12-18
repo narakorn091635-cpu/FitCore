@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCore RPG — แผงควบคุมผู้ดูแลระบบ (Admin Dashboard)</title>
+  <!-- เรียกใช้ Design System กลางของทีม (ห้ามแก้ไขไฟล์กลาง) -->
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* สไตล์เฉพาะหน้า Admin Dashboard ต่อยอดจาก css/style.css */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+      border: 1px solid var(--border-light);
+      background: var(--bg-main);
+    }
+
+    .kpi-value {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* กล่อง AI Content Generator */
+    .ai-gen-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(18, 30, 56, 0.95) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 28px rgba(0, 212, 255, 0.1);
+    }
+
+    .ai-gen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .ai-gen-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .ai-gen-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-result-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #BBF7D0;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ai-result-banner.show {
+      display: flex;
+    }
+
+    /* แถบ Filter สลับดูส่วนต่างๆ */
+    .admin-section-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .section-tab-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .section-tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(0, 212, 255, 0.1));
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .tab-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(148, 163, 184, 0.15);
+      font-size: 0.75rem;
+    }
+
+    /* ตารางจัดการข้อมูล */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .search-input-sm {
+      min-width: 200px;
+      max-width: 280px;
+      padding: 9px 12px;
+    }
+
+    .select-sm {
+      width: auto;
+      min-width: 145px;
+      padding: 9px 12px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.9rem;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .admin-table th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-secondary);
+      font-family: var(--font-heading);
+      font-weight: 500;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .admin-table tbody tr:hover {
+      background: rgba(22, 32, 54, 0.65);
+    }
+
+    .admin-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .action-btns {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.1);
+      color: #FCA5A5;
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--danger);
+      color: #FEE2E2;
+    }
+
+    .btn-success-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
+      color: #86EFAC;
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-success-outline:hover {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--success);
+    }
+
+    .role-select {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .role-select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    /* ส่วน Global Chat Moderation */
+    .chat-mod-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-mod-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast);
+    }
+
+    .chat-mod-item.flagged {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.08), var(--bg-main));
+    }
+
+    .chat-mod-content {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .chat-mod-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .chat-mod-text {
+      color: var(--text-primary);
+      font-size: 0.93rem;
+      word-break: break-word;
+    }
+
+    /* Modal แก้ไข/เพิ่มข้อมูล */
+    .admin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1500;
+    }
+
+    .admin-modal-backdrop.show {
+      display: flex;
+    }
+
+    .admin-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .goal-checkbox-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .goal-checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- แถบเมนูกลางจาก js/nav.js -->
+    <div id="fitcore-nav"></div>
+
+    <main class="main-content">
+      <div class="container">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">แผงควบคุมผู้ดูแลระบบ (Admin Dashboard)</h1>
+            <p class="page-subtitle">
+              สร้างคอนเทนต์ด้วย AI อัตโนมัติ จัดการคลังท่าฝึก อาหาร สมาชิก และดูแลความเรียบร้อยใน Global Chat
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <span class="badge badge-primary">⚙️ Admin Control</span>
+            <a href="community.html" class="btn-outline btn-sm">🛡️ ดู Global Chat</a>
+          </div>
+        </header>
+
+        <!-- สรุปตัวเลขภาพรวม (KPI Cards) -->
+        <section class="grid-4 gap-sm mb-3" aria-label="สถิติภาพรวมระบบ">
+          <div class="kpi-card">
+            <div class="kpi-icon">👥</div>
+            <div>
+              <div class="kpi-value" id="kpi-members">0</div>
+              <div class="kpi-label" id="kpi-members-sub">สมาชิกทั้งหมด</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">🏋️</div>
+            <div>
+              <div class="kpi-value" id="kpi-workouts">0</div>
+              <div class="kpi-label">ท่าออกกำลังกายในคลัง</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">🥗</div>
+            <div>
+              <div class="kpi-value" id="kpi-meals">0</div>
+              <div class="kpi-label">รายการอาหารในคลัง</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">💬</div>
+            <div>
+              <div class="kpi-value" id="kpi-chats">0</div>
+              <div class="kpi-label" id="kpi-chats-sub">ข้อความ Global Chat</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. ระบบ AI Content Generator (จำลอง) -->
+        <section class="card ai-gen-card mb-3" aria-labelledby="ai-gen-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="ai-gen-title">🤖 ระบบ AI Content Generator (จำลอง)</h2>
+              <p class="text-muted" style="font-size: 0.86rem; margin-top: 4px;">
+                กดสั่ง AI สร้างท่าออกกำลังกายหรือเมนูอาหารใหม่ ข้อมูลจะถูกบันทึกเข้าคลัง <code>localStorage</code> และแสดงในตารางด้านล่างทันที
+              </p>
+            </div>
+            <span class="badge badge-success">● AI Generator Ready</span>
+          </div>
+
+          <div class="ai-gen-grid">
+            <!-- กล่องสร้างท่าออกกำลังกาย -->
+            <div class="ai-gen-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong style="font-family: var(--font-heading);">🏋️ AI สร้างท่าออกกำลังกาย</strong>
+                <span class="badge badge-primary">ชื่อท่า • เวลา • แคลอรี่ • EXP</span>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="ai-workout-category">เลือกหมวดหมู่ที่ต้องการให้ AI สร้าง</label>
+                <select id="ai-workout-category" class="form-select">
+                  <option value="Any">สุ่มทุกหมวดหมู่ (Smart Auto)</option>
+                  <option value="Strength">Strength (เสริมกล้ามเนื้อ)</option>
+                  <option value="Cardio">Cardio (หัวใจและปอด)</option>
+                  <option value="HIIT">HIIT (เผาผลาญสูง)</option>
+                  <option value="Core">Core (แกนกลางลำตัว)</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary btn-block" id="btn-ai-gen-workout">
+                ✨ สั่ง AI สร้างท่าออกกำลังกายใหม่
+              </button>
+            </div>
+
+            <!-- กล่องสร้างรายการอาหาร -->
+            <div class="ai-gen-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong style="font-family: var(--font-heading);">🥗 AI สร้างรายการอาหาร</strong>
+                <span class="badge badge-warning">ชื่อเมนู • แคลอรี่ • Macro • เป้าหมาย</span>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="ai-meal-goal">เลือกเป้าหมายโภชนาการ</label>
+                <select id="ai-meal-goal" class="form-select">
+                  <option value="Any">สุ่มทุกเป้าหมาย (Smart Auto)</option>
+                  <option value="Health">Health (สมดุลสุขภาพ)</option>
+                  <option value="Cut">Cut (ลดไขมัน คุมแคล)</option>
+                  <option value="Bulk">Bulk (เพิ่มกล้ามเนื้อ พลังงานสูง)</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary btn-block" id="btn-ai-gen-meal">
+                ✨ สั่ง AI สร้างเมนูอาหารใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- แถบแสดงผลลัพธ์ล่าสุดที่ AI สร้าง -->
+          <div id="ai-result-banner" class="ai-result-banner" role="status" aria-live="polite">
+            <span id="ai-result-text"></span>
+            <span class="badge badge-success">เพิ่มเข้าตารางเรียบร้อย ✓</span>
+          </div>
+        </section>
+
+        <!-- แถบเลือกดูส่วนต่างๆ -->
+        <nav class="admin-section-tabs" aria-label="ตัวกรองหมวดการจัดการ">
+          <button type="button" class="section-tab-btn active" data-section="all">
+            📋 แสดงทั้งหมด
+          </button>
+          <button type="button" class="section-tab-btn" data-section="workouts">
+            🏋️ ท่าออกกำลังกาย <span class="tab-pill" id="pill-workouts">0</span>
+          </button>
+          <button type="button" class="section-tab-btn" data-section="meals">
+            🥗 รายการอาหาร <span class="tab-pill" id="pill-meals">0</span>
+          </button>
+          <button type="button" class="section-tab-btn" data-section="members">
+            👥 จัดการสมาชิก <span class="tab-pill" id="pill-members">0</span>
+          </button>
+          <button type="button" class="section-tab-btn" data-section="chat">
+            💬 Global Chat <span class="tab-pill" id="pill-chats">0</span>
+          </button>
+        </nav>
+
+        <!-- 2. ตารางลบ/แก้ไขท่าออกกำลังกาย -->
+        <section class="card mb-3 admin-panel-section" id="section-workouts" aria-labelledby="workouts-table-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="workouts-table-title">🏋️ คลังท่าออกกำลังกาย (Workouts)</h2>
+              <p class="text-muted" style="font-size: 0.84rem;">
+                แก้ไขหรือลบท่าฝึกที่แสดงในระบบ (เชื่อมต่อกับหน้า Dashboard และ AI Coach)
+              </p>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="btn-add-workout">
+              + เพิ่มท่าฝึกเอง
+            </button>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="toolbar-controls">
+              <input
+                type="search"
+                id="workout-search"
+                class="form-control search-input-sm"
+                placeholder="ค้นหาชื่อท่า หรือกล้ามเนื้อ..."
+              />
+              <select id="workout-filter-cat" class="form-select select-sm">
+                <option value="All">ทุกหมวดหมู่</option>
+                <option value="Strength">Strength</option>
+                <option value="Cardio">Cardio</option>
+                <option value="HIIT">HIIT</option>
+                <option value="Core">Core</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ชื่อท่าออกกำลังกาย</th>
+                  <th>หมวดหมู่ / กล้ามเนื้อ</th>
+                  <th>เวลา / เซ็ต</th>
+                  <th>แคลอรี่</th>
+                  <th>EXP</th>
+                  <th>ระดับ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="workouts-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. ตารางลบ/แก้ไขรายการอาหาร -->
+        <section class="card mb-3 admin-panel-section" id="section-meals" aria-labelledby="meals-table-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="meals-table-title">🥗 คลังรายการอาหาร (Meals)</h2>
+              <p class="text-muted" style="font-size: 0.84rem;">
+                แก้ไขหรือลบเมนูอาหารและค่าโภชนาการตามเป้าหมาย Health / Cut / Bulk
+              </p>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="btn-add-meal">
+              + เพิ่มเมนูเอง
+            </button>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="toolbar-controls">
+              <input
+                type="search"
+                id="meal-search"
+                class="form-control search-input-sm"
+                placeholder="ค้นหาชื่อเมนู หรือมื้ออาหาร..."
+              />
+              <select id="meal-filter-goal" class="form-select select-sm">
+                <option value="All">ทุกเป้าหมาย</option>
+                <option value="Health">Health</option>
+                <option value="Cut">Cut</option>
+                <option value="Bulk">Bulk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ชื่อเมนูอาหาร</th>
+                  <th>มื้ออาหาร</th>
+                  <th>แคลอรี่</th>
+                  <th>สารอาหาร (P / C / F)</th>
+                  <th>เป้าหมาย</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="meals-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. ตารางจัดการสมาชิก -->
+        <section class="card mb-3 admin-panel-section" id="section-members" aria-labelledby="members-table-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="members-table-title">👥 จัดการสมาชิก (Members Management)</h2>
+              <p class="text-muted" style="font-size: 0.84rem;">
+                ตรวจสอบรายชื่อผู้เล่น ปรับเปลี่ยนสิทธิ์การใช้งาน (Role) และระงับการใช้งาน (แบน/ปลดแบน)
+              </p>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="toolbar-controls">
+              <input
+                type="search"
+                id="member-search"
+                class="form-control search-input-sm"
+                placeholder="ค้นหาชื่อสมาชิก หรืออีเมล..."
+              />
+              <select id="member-filter-status" class="form-select select-sm">
+                <option value="All">ทุกสถานะ</option>
+                <option value="active">ใช้งานปกติ</option>
+                <option value="banned">ถูกแบน</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>สมาชิก</th>
+                  <th>Level / Rank</th>
+                  <th>เป้าหมาย</th>
+                  <th>สิทธิ์ (Role)</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="members-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. ส่วนลบข้อความที่ไม่เหมาะสมใน Global Chat -->
+        <section class="card mb-3 admin-panel-section" id="section-chat" aria-labelledby="chat-mod-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="chat-mod-title">💬 ตรวจสอบและลบข้อความ Global Chat</h2>
+              <p class="text-muted" style="font-size: 0.84rem;">
+                เชื่อมต่อข้อมูลจริงกับห้อง Global Chat ในหน้า Community สามารถลบข้อความที่ไม่เหมาะสมหรือแบนผู้ส่งได้ทันที
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-outline btn-sm" id="btn-simulate-spam">
+                + จำลองข้อความสแปม
+              </button>
+              <button type="button" class="btn-danger-outline" id="btn-clean-flagged">
+                🧹 ลบข้อความต้องสงสัยทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="toolbar-controls">
+              <input
+                type="search"
+                id="chat-search"
+                class="form-control search-input-sm"
+                placeholder="ค้นหาข้อความหรือชื่อผู้ส่ง..."
+              />
+              <select id="chat-filter-flag" class="form-select select-sm">
+                <option value="All">ข้อความทั้งหมด</option>
+                <option value="flagged">เฉพาะข้อความต้องสงสัย</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chat-mod-list" id="chat-mod-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal แก้ไข/เพิ่มท่าออกกำลังกาย -->
+  <div class="admin-modal-backdrop" id="workout-modal-backdrop" aria-hidden="true">
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="workout-modal-title">
+      <div class="card-header">
+        <h3 class="card-title" id="workout-modal-title">แก้ไขท่าออกกำลังกาย</h3>
+        <button type="button" class="sidebar-close-btn" id="close-workout-modal" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <form id="workout-edit-form">
+        <input type="hidden" id="edit-workout-id" />
+        <div class="form-group">
+          <label class="form-label" for="edit-workout-name">ชื่อท่าออกกำลังกาย</label>
+          <input type="text" id="edit-workout-name" class="form-control" required />
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-category">หมวดหมู่</label>
+            <select id="edit-workout-category" class="form-select">
+              <option value="Strength">Strength</option>
+              <option value="Cardio">Cardio</option>
+              <option value="HIIT">HIIT</option>
+              <option value="Core">Core</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-difficulty">ระดับความยาก</label>
+            <select id="edit-workout-difficulty" class="form-select">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-workout-muscle">กลุ่มกล้ามเนื้อเป้าหมาย</label>
+          <input type="text" id="edit-workout-muscle" class="form-control" required />
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-duration">เวลาฝึก (เช่น 15 นาที)</label>
+            <input type="text" id="edit-workout-duration" class="form-control" placeholder="12 นาที" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-reps">จำนวนครั้ง / ต่อเซ็ต</label>
+            <input type="text" id="edit-workout-reps" class="form-control" placeholder="12-15 ครั้ง" required />
+          </div>
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-sets">จำนวนเซ็ต</label>
+            <input type="number" id="edit-workout-sets" class="form-control" min="1" max="20" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-workout-calories">แคลอรี่ที่เผาผลาญ (kcal)</label>
+            <input type="number" id="edit-workout-calories" class="form-control" min="5" max="2000" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-workout-exp">EXP ที่ได้รับ</label>
+          <input type="number" id="edit-workout-exp" class="form-control" min="5" max="1000" required />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn-outline" id="cancel-workout-modal">ยกเลิก</button>
+          <button type="submit" class="btn-primary">💾 บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไข/เพิ่มรายการอาหาร -->
+  <div class="admin-modal-backdrop" id="meal-modal-backdrop" aria-hidden="true">
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="meal-modal-title">
+      <div class="card-header">
+        <h3 class="card-title" id="meal-modal-title">แก้ไขรายการอาหาร</h3>
+        <button type="button" class="sidebar-close-btn" id="close-meal-modal" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <form id="meal-edit-form">
+        <input type="hidden" id="edit-meal-id" />
+        <div class="form-group">
+          <label class="form-label" for="edit-meal-name">ชื่อเมนูอาหาร</label>
+          <input type="text" id="edit-meal-name" class="form-control" required />
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-type">มื้ออาหาร</label>
+            <select id="edit-meal-type" class="form-select">
+              <option value="มื้อเช้า">มื้อเช้า</option>
+              <option value="มื้อกลางวัน">มื้อกลางวัน</option>
+              <option value="มื้อเย็น">มื้อเย็น</option>
+              <option value="ของว่างหลังซ้อม">ของว่างหลังซ้อม</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-calories">พลังงาน (kcal)</label>
+            <input type="number" id="edit-meal-calories" class="form-control" min="20" max="3000" required />
+          </div>
+        </div>
+        <div class="modal-form-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-protein">โปรตีน (g)</label>
+            <input type="number" id="edit-meal-protein" class="form-control" min="0" max="300" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-carbs">คาร์บ (g)</label>
+            <input type="number" id="edit-meal-carbs" class="form-control" min="0" max="500" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-meal-fat">ไขมัน (g)</label>
+            <input type="number" id="edit-meal-fat" class="form-control" min="0" max="200" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">เป้าหมายที่เหมาะสม</label>
+          <div class="goal-checkbox-row">
+            <label class="goal-checkbox-item">
+              <input type="checkbox" name="meal-goal" value="Health" /> Health
+            </label>
+            <label class="goal-checkbox-item">
+              <input type="checkbox" name="meal-goal" value="Cut" /> Cut
+            </label>
+            <label class="goal-checkbox-item">
+              <input type="checkbox" name="meal-goal" value="Bulk" /> Bulk
+            </label>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn-outline" id="cancel-meal-modal">ยกเลิก</button>
+          <button type="submit" class="btn-primary">💾 บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- สคริปต์กลางของทีม (ห้ามแก้ไข) + สคริปต์เฉพาะหน้า Admin -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
