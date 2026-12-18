@@ -222,7 +222,14 @@
 
         // 4. แท็บกรอง Leaderboard (leaderboard.html)
         if (target.classList.contains('tab-btn')) {
+          const podium = document.getElementById('leaderboard-podium');
+          const list = document.getElementById('leaderboard-list');
           const tbody = document.getElementById('leaderboard-tbody');
+          if (podium || list) {
+            animateTabContent(podium, 'enter');
+            animateTabContent(list, 'enter');
+            return;
+          }
           const tableWrap = target.closest('.section-card')
             ? target.closest('.section-card').querySelector('.table-responsive')
             : null;

@@ -72,6 +72,25 @@
       .replace(/"/g, '&quot;');
   }
 
+  /** ดึงตัวอักษรย่อสำหรับ Avatar */
+  function getAvatarInitial(name) {
+    const clean = String(name || 'F').replace('(คุณ)', '').trim();
+    return clean ? clean.charAt(0).toUpperCase() : 'F';
+  }
+
+  /** อัปเดตตำแหน่งเส้นขีดสีส้มใต้แท็บที่เลือก */
+  function updateTabIndicator(activeTab) {
+    const tabsContainer = document.getElementById('leaderboard-tabs');
+    const indicator = document.getElementById('leaderboard-tab-indicator');
+    if (!tabsContainer || !indicator) return;
+
+    const targetTab = activeTab || tabsContainer.querySelector('.tab-btn.active');
+    if (!targetTab) return;
+
+    indicator.style.width = targetTab.offsetWidth + 'px';
+    indicator.style.transform = 'translateX(' + targetTab.offsetLeft + 'px)';
+  }
+
   /** 1. อัปเดตแถบสถานะผู้เล่นด้านบน */
   function renderPlayerStatus() {
     if (!window.FitCoreData) return;
@@ -164,10 +183,42 @@
     }
   }
 
-  /** 3. แสดงตารางจัดอันดับ (Leaderboard) */
+  /** สร้าง HTML สำหรับการ์ดแท่นยืน Top 3 Podium */
+  function renderPodiumHtml(topPlayers) {
+    if (!topPlayers.length) {
+      return '<div class="text-muted" style="grid-column: 1 / -1; text-align: center; padding: 24px;">ยังไม่มีข้อมูลผู้เล่นในหมวดนี้</div>';
+    }
+
+    return topPlayers.map(function (player, index) {
+      const pos = index + 1;
+      const rankLabel = pos === 1 ? '🥇 #1 CHAMPION' : pos === 2 ? '🥈 #2 RUNNER-UP' : '🥉 #3 CHALLENGER';
+      const crownHtml = pos === 1 ? '<div class="podium-crown" aria-hidden="true">👑</div>' : '';
+      const initial = getAvatarInitial(player.name);
+
+      return (
+        '<div class="podium-slot rank-' + pos + '">' +
+          crownHtml +
+          '<article class="podium-card' + (player.isCurrentUser ? ' is-current-user' : '') + '">' +
+            '<span class="podium-rank-pill">' + rankLabel + '</span>' +
+            '<div class="podium-avatar" aria-hidden="true">' + escapeHtml(initial) + '</div>' +
+            '<div class="podium-name">' + escapeHtml(player.name) + '</div>' +
+            '<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;">' +
+              '<span class="goal-pill ' + escapeHtml(player.goal) + '">' + escapeHtml(player.goal) + '</span>' +
+              '<span class="badge badge-primary font-num">Lv.' + player.level + '</span>' +
+            '</div>' +
+            '<div class="podium-tier">' + escapeHtml(player.rank) + '</div>' +
+            '<div class="podium-exp">' + getTotalScore(player).toLocaleString() + ' EXP</div>' +
+          '</article>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  /** 3. แสดงตารางจัดอันดับ (Top 3 Podium + การ์ดแถวแนวนอนอันดับ 4 ลงมา) */
   function renderLeaderboard() {
-    const tbody = document.getElementById('leaderboard-tbody');
-    if (!tbody || !window.FitCoreData) return;
+    const podiumEl = document.getElementById('leaderboard-podium');
+    const listEl = document.getElementById('leaderboard-list');
+    if (!podiumEl || !listEl || !window.FitCoreData) return;
 
     const currentUser = window.FitCoreData.getUser();
     const currentEntry = {
@@ -189,18 +240,39 @@
       return getTotalScore(b) - getTotalScore(a);
     });
 
-    tbody.innerHTML = filtered.map(function (player, index) {
-      const pos = index + 1;
-      const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '#' + pos;
+    const topThree = filtered.slice(0, 3);
+    const restPlayers = filtered.slice(3);
+
+    podiumEl.innerHTML = renderPodiumHtml(topThree);
+
+    if (!restPlayers.length) {
+      listEl.innerHTML =
+        '<div class="text-muted" style="text-align: center; padding: 14px; font-size: 0.88rem; background: rgba(11, 15, 25, 0.55); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">' +
+          'ผู้เล่นทั้งหมดในสาย <strong>' + escapeHtml(currentGoalFilter) + '</strong> ติดอันดับ Top 3 Podium แล้ว' +
+        '</div>';
+      return;
+    }
+
+    listEl.innerHTML = restPlayers.map(function (player, idx) {
+      const pos = idx + 4;
+      const initial = getAvatarInitial(player.name);
+
       return (
-        '<tr class="' + (player.isCurrentUser ? 'is-current-user' : '') + '">' +
-          '<td class="rank-cell">' + medal + '</td>' +
-          '<td><strong>' + escapeHtml(player.name) + '</strong></td>' +
-          '<td><span class="goal-pill ' + escapeHtml(player.goal) + '">' + escapeHtml(player.goal) + '</span></td>' +
-          '<td>Lv.' + player.level + '</td>' +
-          '<td>' + escapeHtml(player.rank) + '</td>' +
-          '<td>' + getTotalScore(player).toLocaleString() + ' EXP</td>' +
-        '</tr>'
+        '<article class="leaderboard-row-card' + (player.isCurrentUser ? ' is-current-user' : '') + '">' +
+          '<div class="leaderboard-row-left">' +
+            '<span class="row-rank-badge">#' + pos + '</span>' +
+            '<span class="row-player-avatar" aria-hidden="true">' + escapeHtml(initial) + '</span>' +
+            '<div>' +
+              '<div style="font-weight: 600; color: var(--text-primary); font-size: 0.96rem;">' + escapeHtml(player.name) + '</div>' +
+              '<div class="text-muted" style="font-size: 0.78rem;">' + escapeHtml(player.rank) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="leaderboard-row-right">' +
+            '<span class="goal-pill ' + escapeHtml(player.goal) + '">' + escapeHtml(player.goal) + '</span>' +
+            '<span class="badge badge-primary font-num">Lv.' + player.level + '</span>' +
+            '<span class="row-exp-value">' + getTotalScore(player).toLocaleString() + ' EXP</span>' +
+          '</div>' +
+        '</article>'
       );
     }).join('');
   }
@@ -228,10 +300,19 @@
         currentGoalFilter = tab.getAttribute('data-goal') || 'All';
 
         const allTabs = tabsContainer.querySelectorAll('.tab-btn');
-        allTabs.forEach(function (t) { t.classList.remove('active'); });
+        allTabs.forEach(function (t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
 
+        updateTabIndicator(tab);
         renderLeaderboard();
+      });
+
+      window.addEventListener('resize', function () {
+        updateTabIndicator();
       });
     }
 
@@ -253,6 +334,16 @@
     renderDailyQuests();
     renderLeaderboard();
     bindEvents();
+
+    // จัดตำแหน่งเส้นขีดสีส้มเริ่มต้นและซ้ำอีกครั้งหลังฟอนต์โหลดเสร็จ
+    window.requestAnimationFrame(function () {
+      updateTabIndicator();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        updateTabIndicator();
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
