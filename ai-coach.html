@@ -176,12 +176,19 @@
 
     .online-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-      margin-right: 5px;
+      background: #22C55E;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22), 0 0 10px rgba(34, 197, 94, 0.85);
+      margin-right: 6px;
+      vertical-align: middle;
+      animation: aiOnlinePulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes aiOnlinePulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2), 0 0 8px rgba(34, 197, 94, 0.75); }
+      50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35), 0 0 14px rgba(34, 197, 94, 1); }
     }
 
     .chat-feed {
@@ -192,7 +199,7 @@
       flex-direction: column;
       gap: 16px;
       background:
-        radial-gradient(circle at top right, rgba(56, 189, 248, 0.04), transparent 45%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.05), transparent 45%),
         var(--bg-main);
     }
 
@@ -201,7 +208,7 @@
       align-items: flex-end;
       gap: 10px;
       max-width: 86%;
-      animation: msgFadeIn 0.22s ease;
+      animation: msgFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .chat-msg-row.user {
@@ -214,13 +221,13 @@
     }
 
     @keyframes msgFadeIn {
-      from {
+      0% {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(14px) scale(0.98);
       }
-      to {
+      100% {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
       }
     }
 
@@ -262,18 +269,19 @@
     }
 
     .chat-msg-row.ai .msg-bubble {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
+      background: #1E293B;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #F1F5F9;
       border-bottom-left-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
 
     .chat-msg-row.user .msg-bubble {
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
-      color: #070B14;
+      background: linear-gradient(135deg, #0EA5E9 0%, #00D4FF 100%);
+      color: #06101E;
       font-weight: 500;
       border-bottom-right-radius: 4px;
-      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+      box-shadow: 0 4px 18px rgba(0, 212, 255, 0.28);
     }
 
     .msg-meta {
@@ -282,14 +290,14 @@
       padding: 0 4px;
     }
 
-    /* แถบกำลังพิมพ์ของ AI */
+    /* แถบกำลังพิมพ์ของ AI (จุด 3 จุดกระพริบ) */
     .typing-indicator {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 12px 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background: #1E293B;
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 16px;
       border-bottom-left-radius: 4px;
     }
@@ -299,21 +307,21 @@
       height: 7px;
       border-radius: 50%;
       background: var(--accent-cyan);
-      animation: typingBounce 1.2s infinite ease-in-out;
+      animation: typingBounce 1.15s infinite ease-in-out;
     }
 
-    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
 
     @keyframes typingBounce {
-      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
-      40% { transform: scale(1.1); opacity: 1; }
+      0%, 80%, 100% { transform: translateY(0) scale(0.75); opacity: 0.35; }
+      40% { transform: translateY(-4px) scale(1.1); opacity: 1; }
     }
 
-    /* แถบคำถามแนะนำ + ฟอร์มส่งข้อความ */
+    /* แถบคำถามแนะนำ (Quick Prompts เม็ดแคปซูลขอบบาง) + ฟอร์มส่งข้อความ */
     .chat-composer-area {
       padding: 12px 16px 16px;
-      background: rgba(11, 18, 33, 0.92);
+      background: rgba(11, 18, 33, 0.94);
       border-top: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
@@ -322,18 +330,17 @@
 
     .suggestion-chips {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
       padding-bottom: 2px;
-      scrollbar-width: thin;
     }
 
     .chip-btn {
       flex-shrink: 0;
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-light);
-      background: var(--bg-card);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(15, 23, 42, 0.72);
       color: var(--text-secondary);
       font-family: var(--font-body);
       font-size: 0.8rem;
@@ -344,7 +351,8 @@
     .chip-btn:hover {
       border-color: var(--accent-cyan);
       color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
     }
 
     .chat-input-form {
@@ -507,11 +515,12 @@
               <div class="ai-identity">
                 <div class="ai-avatar-badge" aria-hidden="true">🤖</div>
                 <div>
-                  <div style="font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem;">
-                    FitCore AI Coach <span class="badge badge-primary" style="margin-left: 6px;">Smart v2</span>
+                  <div style="font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span>🤖 AI Coach (ออนไลน์ 24 ชม.)</span>
+                    <span class="badge badge-success" style="font-size: 0.72rem;"><span class="online-dot" style="width:7px; height:7px; margin-right:5px;"></span>Online</span>
                   </div>
-                  <div class="text-muted" style="font-size: 0.8rem;">
-                    <span class="online-dot"></span>พร้อมให้คำปรึกษาเรื่องท่าฝึก โภชนาการ และเป้าหมาย <strong id="chat-header-goal" class="text-accent">Health</strong>
+                  <div class="text-muted" style="font-size: 0.8rem; margin-top: 2px;">
+                    พร้อมให้คำปรึกษาเรื่องท่าฝึก โภชนาการ และเป้าหมาย <strong id="chat-header-goal" class="text-accent">Health</strong>
                   </div>
                 </div>
               </div>
