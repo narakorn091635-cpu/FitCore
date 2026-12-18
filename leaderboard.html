@@ -4,132 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>อันดับผู้เล่น & ภารกิจประจำวัน — FitCore RPG</title>
+  <title>อันดับผู้เล่น &amp; ภารกิจประจำวัน — FitCore RPG</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* สไตล์เฉพาะหน้า Leaderboard & Daily Quests */
-    .page-header {
-      margin-bottom: 24px;
-    }
-
-    .page-title {
-      font-family: var(--font-heading);
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
-
-    .page-subtitle {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-    }
-
-    /* 1. แถบสถานะผู้เล่นด้านบน */
-    .player-status-card {
-      background: linear-gradient(135deg, var(--bg-card) 0%, #131f38 100%);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    .player-status-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .player-identity {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .player-level-badge {
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
-      color: #070B14;
-      font-family: var(--font-heading);
-      font-weight: 700;
-      font-size: 1rem;
-      padding: 6px 14px;
-      border-radius: var(--radius-full);
-      box-shadow: 0 0 14px var(--accent-glow);
-    }
-
-    .player-name {
-      font-family: var(--font-heading);
-      font-size: 1.25rem;
-      font-weight: 600;
-    }
-
-    .player-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .exp-info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .exp-progress-track {
-      width: 100%;
-      height: 14px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-full);
-      overflow: hidden;
-    }
-
-    .exp-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
-      border-radius: var(--radius-full);
-      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 0 10px var(--accent-glow);
-    }
-
-    /* 2. Daily Quests */
-    .section-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      margin-bottom: 24px;
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-family: var(--font-heading);
-      font-size: 1.25rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    /* สไตล์เฉพาะส่วนภารกิจประจำวันและป้ายสายเป้าหมายของหน้า Leaderboard */
     .quest-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -137,7 +15,7 @@
     }
 
     .quest-card {
-      background-color: var(--bg-input);
+      background: rgba(11, 15, 25, 0.74);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 16px;
@@ -145,29 +23,30 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: border-color var(--transition-fast), transform var(--transition-fast);
+      transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
     }
 
     .quest-card:hover {
-      border-color: var(--border-light);
-      transform: translateY(-2px);
+      border-color: rgba(255, 107, 0, 0.4);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
     }
 
     .quest-card.completed {
-      border-color: rgba(34, 197, 94, 0.4);
-      background-color: rgba(34, 197, 94, 0.05);
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(11, 15, 25, 0.85));
     }
 
     .quest-title {
       font-family: var(--font-heading);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 4px;
     }
 
     .quest-meta {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
       display: flex;
       flex-wrap: wrap;
@@ -179,145 +58,72 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border-color);
     }
 
     .quest-reward {
-      font-family: var(--font-heading);
-      font-weight: 600;
-      color: var(--accent-cyan);
-      font-size: 0.95rem;
+      font-family: var(--font-numeric);
+      font-weight: 700;
+      color: var(--energy-end);
+      font-size: 1rem;
     }
 
     .btn-quest {
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: none;
-      font-family: var(--font-body);
-      font-weight: 500;
-      font-size: 0.875rem;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.85rem;
       cursor: pointer;
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
-      color: #070B14;
-      transition: opacity var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-quest:hover:not(:disabled) {
-      opacity: 0.9;
-      transform: scale(1.02);
+      background: var(--energy-gradient);
+      color: #0B0F19;
+      box-shadow: 0 4px 14px rgba(255, 107, 0, 0.3);
     }
 
     .btn-quest:disabled {
       background: rgba(34, 197, 94, 0.15);
       color: var(--success);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      box-shadow: none;
       cursor: default;
-    }
-
-    /* 3. Leaderboard Tabs & Table */
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 7px 14px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-input);
-      color: var(--text-secondary);
-      font-family: var(--font-body);
-      font-size: 0.875rem;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-    }
-
-    .tab-btn:hover {
-      border-color: var(--accent-primary);
-      color: var(--text-primary);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
-      color: #070B14;
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    .table-responsive {
-      overflow-x: auto;
-    }
-
-    .leaderboard-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .leaderboard-table th {
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .leaderboard-table td {
-      padding: 14px;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 0.925rem;
-      color: var(--text-primary);
-    }
-
-    .leaderboard-table tr.is-current-user {
-      background-color: rgba(56, 189, 248, 0.1);
-    }
-
-    .leaderboard-table tr.is-current-user td:first-child {
-      border-left: 3px solid var(--accent-cyan);
-    }
-
-    .rank-cell {
-      font-family: var(--font-heading);
-      font-weight: 700;
-      font-size: 1rem;
-      width: 64px;
     }
 
     .goal-pill {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: var(--radius-full);
-      font-size: 0.78rem;
-      font-weight: 500;
+      font-size: 0.76rem;
+      font-weight: 600;
       border: 1px solid var(--border-light);
-      background-color: var(--bg-input);
+      background-color: rgba(11, 15, 25, 0.85);
     }
 
     .goal-pill.Health {
-      color: var(--success);
-      border-color: rgba(34, 197, 94, 0.4);
+      color: #4ADE80;
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
     }
 
     .goal-pill.Cut {
-      color: var(--warning);
-      border-color: rgba(245, 158, 11, 0.4);
+      color: #FBBF24;
+      border-color: rgba(255, 107, 0, 0.48);
+      background: rgba(255, 107, 0, 0.12);
     }
 
     .goal-pill.Bulk {
-      color: var(--purple);
-      border-color: rgba(168, 85, 247, 0.4);
+      color: #C084FC;
+      border-color: rgba(168, 85, 247, 0.48);
+      background: rgba(168, 85, 247, 0.12);
     }
 
-    /* Level Up Modal Animation */
+    /* Level Up Modal */
     .levelup-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 11, 20, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -331,14 +137,14 @@
     }
 
     .levelup-modal {
-      background: linear-gradient(145deg, #0F172A, #16223D);
-      border: 2px solid var(--accent-cyan);
+      background: linear-gradient(145deg, #141A28, #0B0F19);
+      border: 2px solid var(--energy-end);
       border-radius: var(--radius-lg);
       padding: 32px 28px;
       max-width: 400px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 0 36px var(--accent-glow);
+      box-shadow: 0 0 38px rgba(255, 107, 0, 0.35);
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -348,10 +154,10 @@
     }
 
     .levelup-title {
-      font-family: var(--font-heading);
-      font-size: 1.6rem;
+      font-family: var(--font-numeric);
+      font-size: 1.85rem;
       font-weight: 700;
-      color: var(--accent-cyan);
+      color: var(--energy-end);
       margin-bottom: 8px;
     }
 
@@ -362,25 +168,13 @@
     }
 
     @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-
-      to {
-        opacity: 1;
-      }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     @keyframes popIn {
-      from {
-        opacity: 0;
-        transform: scale(0.8);
-      }
-
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
@@ -391,69 +185,74 @@
     <div id="fitcore-nav"></div>
 
     <main class="main-content">
-      <header class="page-header">
-        <h1 class="page-title">🏆 อันดับผู้เล่น &amp; ภารกิจประจำวัน</h1>
-        <p class="page-subtitle">ทำภารกิจออกกำลังกายเพื่อสะสม EXP อัปเลเวล และไต่อันดับในสายของคุณ</p>
-      </header>
+      <div class="container">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">🏆 อันดับผู้เล่น &amp; ภารกิจประจำวัน</h1>
+            <p class="page-subtitle">ชิงตำแหน่งจ่าฝูงบน Top 3 Podium และทำภารกิจสะสม EXP อัปเลเวลในสายของคุณ</p>
+          </div>
+          <a href="profile.html" class="btn-outline btn-sm">ดูโปรไฟล์ตัวละคร →</a>
+        </header>
 
-      <!-- 1. แถบสถานะผู้เล่นด้านบน -->
-      <section class="player-status-card" aria-label="สถานะผู้เล่นปัจจุบัน">
-        <div class="player-status-top">
+        <!-- 1. แถบสถานะผู้เล่นด้านบน (สไตล์เดียวกับ Dashboard HUD) -->
+        <section class="player-status-bar" aria-label="สถานะผู้เล่นปัจจุบัน">
           <div class="player-identity">
-            <span class="player-level-badge" id="status-level">Lv.1</span>
-            <span class="player-name" id="status-name">นักรบฟิตคอร์</span>
+            <div class="player-avatar-ring" aria-hidden="true">🏆</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <strong id="status-name" style="font-size: 1.05rem; font-family: var(--font-heading);">นักรบฟิตคอร์</strong>
+                <span class="player-lv-badge font-num" id="status-level">Lv.1</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.8rem; margin-top: 2px;">
+                🏅 แรงก์: <strong id="status-rank" style="color: var(--text-primary);">Bronze Novice</strong>
+                • 🎯 สาย: <strong id="status-goal" class="text-accent">Health</strong>
+              </div>
+            </div>
           </div>
-          <div class="player-meta">
-            <span>🏅 แรงก์: <strong id="status-rank">Bronze Novice</strong></span>
-            <span>•</span>
-            <span>🎯 สาย: <strong id="status-goal">Health</strong></span>
-          </div>
-        </div>
-        <div class="exp-info-row">
-          <span>ค่าประสบการณ์ (EXP)</span>
-          <span id="status-exp-text">0 / 500 EXP</span>
-        </div>
-        <div class="exp-progress-track">
-          <div class="exp-progress-fill" id="status-exp-bar" style="width: 0%;"></div>
-        </div>
-      </section>
 
-      <!-- 2. รายการภารกิจออกกำลังกายประจำวัน (Daily Quests) -->
-      <section class="section-card" aria-label="ภารกิจออกกำลังกายประจำวัน">
-        <div class="section-header">
-          <h2 class="section-title">⚔️ ภารกิจออกกำลังกายประจำวัน (Daily Quests)</h2>
-          <span class="text-secondary" id="quest-progress-summary" style="font-size: 0.875rem;">สำเร็จแล้ว 0 / 0</span>
-        </div>
-        <div class="quest-grid" id="daily-quests-list"></div>
-      </section>
-
-      <!-- 3. ตารางจัดอันดับ (Leaderboard) -->
-      <section class="section-card" aria-label="ตารางจัดอันดับผู้เล่น">
-        <div class="section-header">
-          <h2 class="section-title">📊 ตารางจัดอันดับ (Leaderboard)</h2>
-          <div class="filter-tabs" id="leaderboard-tabs" role="tablist">
-            <button type="button" class="tab-btn active" data-goal="All">รวมทั้งหมด</button>
-            <button type="button" class="tab-btn" data-goal="Health">Health</button>
-            <button type="button" class="tab-btn" data-goal="Cut">Cut</button>
-            <button type="button" class="tab-btn" data-goal="Bulk">Bulk</button>
+          <div class="player-exp-section">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 5px;">
+              <span style="color: #FFB800; font-weight: 600;">ค่าประสบการณ์ (EXP)</span>
+              <span id="status-exp-text" class="text-muted font-num">0 / 500 EXP</span>
+            </div>
+            <div class="exp-bar-track">
+              <div class="exp-bar-fill" id="status-exp-bar" style="width: 0%;"></div>
+            </div>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="leaderboard-table">
-            <thead>
-              <tr>
-                <th>อันดับ</th>
-                <th>ผู้เล่น</th>
-                <th>สาย</th>
-                <th>เลเวล</th>
-                <th>แรงก์</th>
-                <th>EXP สะสม</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-tbody"></tbody>
-          </table>
-        </div>
-      </section>
+        </section>
+
+        <!-- 2. ตารางจัดอันดับ: Top 3 Podium + Filter Tabs (เส้นส้มวิ่งตาม) + การ์ดแถวแนวนอนอันดับ 4+ -->
+        <section class="card mb-3" aria-label="ตารางจัดอันดับผู้เล่น">
+          <div class="card-header" style="flex-wrap: wrap;">
+            <div>
+              <h2 class="card-title">📊 ทำเนียบผู้เล่น (Leaderboard)</h2>
+              <p class="text-muted" style="font-size: 0.82rem; margin-top: 2px;">จัดอันดับตามเลเวลและค่า EXP สะสมของแต่ละสายอาชีพ</p>
+            </div>
+            <div class="filter-tabs-track" id="leaderboard-tabs" role="tablist" aria-label="กรองตามสายเป้าหมาย">
+              <button type="button" class="tab-btn active" data-goal="All" role="tab" aria-selected="true">ทั้งหมด</button>
+              <button type="button" class="tab-btn" data-goal="Health" role="tab" aria-selected="false">Health</button>
+              <button type="button" class="tab-btn" data-goal="Cut" role="tab" aria-selected="false">Cut</button>
+              <button type="button" class="tab-btn" data-goal="Bulk" role="tab" aria-selected="false">Bulk</button>
+              <span class="filter-tab-indicator" id="leaderboard-tab-indicator" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- แท่นยืน Top 3 Podium -->
+          <div class="podium-stage" id="leaderboard-podium" aria-label="แท่นยืน Top 3"></div>
+
+          <!-- อันดับที่ 4 ลงมาแสดงเป็นการ์ดแถวแนวนอน -->
+          <div class="leaderboard-cards-list" id="leaderboard-list" aria-label="อันดับที่ 4 ลงมา"></div>
+        </section>
+
+        <!-- 3. รายการภารกิจออกกำลังกายประจำวัน (Daily Quests) -->
+        <section class="card mb-3" aria-label="ภารกิจออกกำลังกายประจำวัน">
+          <div class="card-header" style="flex-wrap: wrap;">
+            <h2 class="card-title">⚔️ ภารกิจออกกำลังกายประจำวัน (Daily Quests)</h2>
+            <span class="badge badge-warning font-num" id="quest-progress-summary">สำเร็จแล้ว 0 / 0</span>
+          </div>
+          <div class="quest-grid" id="daily-quests-list"></div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -463,7 +262,7 @@
       <div class="levelup-icon">🎉</div>
       <h2 class="levelup-title" id="levelup-title">LEVEL UP!</h2>
       <p class="levelup-desc" id="levelup-desc">ยินดีด้วย! คุณเลื่อนขั้นเป็น Level 5 แล้ว</p>
-      <button type="button" class="btn-quest" id="levelup-close-btn" style="padding: 10px 24px;">ลุยต่อเลย!</button>
+      <button type="button" class="btn-primary" id="levelup-close-btn" style="padding: 10px 26px;">ลุยต่อเลย!</button>
     </div>
   </div>
 

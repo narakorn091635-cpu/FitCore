@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FitCore RPG — ตั้งค่าโปรไฟล์และเป้าหมาย</title>
+  <title>FitCore RPG — โปรไฟล์ตัวละคร กราฟน้ำหนัก &amp; เหรียญตรา</title>
   <!-- เรียกใช้ Design System กลาง -->
   <link rel="stylesheet" href="css/style.css" />
+  <!-- Chart.js ผ่าน CDN สำหรับกราฟเส้นน้ำหนัก -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="app-layout">
@@ -17,55 +19,115 @@
       <div class="container">
         <header class="page-header">
           <div>
-            <h1 class="page-title">โปรไฟล์ตัวละคร & เป้าหมาย</h1>
+            <h1 class="page-title">โปรไฟล์ตัวละคร &amp; เป้าหมาย</h1>
             <p class="page-subtitle">
-              ปรับแต่งข้อมูลร่างกายและเลือกสายการฝึก เพื่อคำนวณเควสและโภชนาการที่เหมาะกับคุณ
+              ดูสถานะตัวละคร สายอาชีพ กราฟพัฒนาการน้ำหนัก เหรียญตราความสำเร็จ และปรับแต่งข้อมูลร่างกายของคุณ
             </p>
           </div>
-          <a href="dashboard.html" class="btn-outline btn-sm">ไปที่แดชบอร์ด →</a>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <a href="leaderboard.html" class="btn-outline btn-sm">🏆 ดูอันดับผู้เล่น</a>
+            <a href="dashboard.html" class="btn-primary btn-sm">ไปที่แดชบอร์ด →</a>
+          </div>
         </header>
 
-        <!-- การ์ดสรุปสถานะ RPG และค่าสุขภาพเบื้องต้น -->
-        <section class="card mb-3">
+        <!-- 1. การ์ดด้านบนโชว์ข้อมูลตัวละครและป้ายสายอาชีพ -->
+        <section class="card profile-hero-card mb-3" aria-label="ข้อมูลตัวละครและป้ายสายอาชีพ">
           <div class="grid-2" style="align-items: center;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <h2 class="card-title" id="summary-name">นักรบฟิตคอร์</h2>
-                <span class="badge badge-primary" id="summary-level">Lv. 1</span>
-                <span class="badge badge-success" id="summary-rank">Bronze Novice</span>
-              </div>
-              <p class="text-muted mt-1" style="font-size: 0.9rem;">
-                เป้าหมายปัจจุบัน: <strong class="text-accent" id="summary-goal">Health</strong>
-                • สถิติต่อเนื่อง <strong id="summary-streak">0</strong> วัน
-              </p>
-              <div class="mt-2">
-                <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px;">
-                  <span class="text-muted">ค่าประสบการณ์ (EXP)</span>
-                  <span id="summary-exp-text">0 / 500 EXP</span>
+            <div class="profile-identity-wrap">
+              <div class="player-avatar-ring" id="summary-avatar-icon" aria-hidden="true" style="width: 68px; height: 68px; font-size: 2rem;">💚</div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <h2 class="card-title" id="summary-name" style="font-size: 1.35rem;">นักรบฟิตคอร์</h2>
+                  <span class="player-lv-badge font-num" id="summary-level">Lv. 1</span>
+                  <span class="badge badge-success" id="summary-rank">Bronze Novice</span>
                 </div>
-                <div class="progress-bar progress-bar-lg">
-                  <div class="progress-fill" id="summary-exp-bar" style="width: 0%"></div>
+
+                <!-- ป้ายสายอาชีพ RPG & สถิติต่อเนื่อง -->
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                  <span class="profile-class-badge class-health" id="summary-class-badge">💚 สายอาชีพ: Health Guardian</span>
+                  <span class="streak-badge" style="padding: 4px 11px; font-size: 0.82rem;">
+                    🔥 ต่อเนื่อง <strong id="summary-streak" class="font-num">0</strong> วัน
+                  </span>
+                </div>
+
+                <p class="text-muted mt-1" style="font-size: 0.84rem;">
+                  เป้าหมายปัจจุบัน: <strong class="text-accent" id="summary-goal">Health</strong>
+                </p>
+
+                <div class="mt-2">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px;">
+                    <span style="color: #FFB800; font-weight: 600;">ค่าประสบการณ์ (EXP)</span>
+                    <span id="summary-exp-text" class="font-num">0 / 500 EXP</span>
+                  </div>
+                  <div class="exp-bar-track" style="height: 12px;">
+                    <div class="exp-bar-fill" id="summary-exp-bar" style="width: 0%"></div>
+                  </div>
                 </div>
               </div>
             </div>
 
             <!-- ค่า BMI และแคลอรี่แนะนำที่คำนวณแบบเรียลไทม์ -->
             <div class="grid-2 gap-sm">
-              <div class="card" style="background: var(--bg-main); padding: 16px;">
+              <div class="profile-stat-box">
                 <div class="text-muted" style="font-size: 0.8rem;">ดัชนีมวลกาย (BMI)</div>
-                <div style="font-size: 1.6rem; font-weight: 700; font-family: var(--font-heading);" id="bmi-value">--</div>
+                <div class="font-num" style="font-size: 1.85rem; font-weight: 700; margin-top: 2px;" id="bmi-value">--</div>
                 <span class="badge badge-primary mt-1" id="bmi-label">รอข้อมูล</span>
               </div>
-              <div class="card" style="background: var(--bg-main); padding: 16px;">
+              <div class="profile-stat-box">
                 <div class="text-muted" style="font-size: 0.8rem;">พลังงานแนะนำ / วัน</div>
-                <div style="font-size: 1.6rem; font-weight: 700; font-family: var(--font-heading);" id="calorie-value">--</div>
+                <div class="font-num" style="font-size: 1.85rem; font-weight: 700; color: var(--energy-end); margin-top: 2px;" id="calorie-value">--</div>
                 <span class="badge badge-warning mt-1" id="calorie-note">kcal โดยประมาณ</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ฟอร์มตั้งค่าข้อมูลส่วนตัวและเป้าหมาย -->
+        <!-- 2. กราฟเส้นน้ำหนัก (Chart.js สีส้มนีออน) & Badges & Achievements (เหรียญตราเรืองแสง) -->
+        <div class="grid-2 mb-3" style="align-items: stretch;">
+          <!-- กราฟเส้นน้ำหนักตัว -->
+          <section class="card" aria-label="กราฟพัฒนาการน้ำหนักตัว">
+            <div class="card-header" style="flex-wrap: wrap;">
+              <div>
+                <h2 class="card-title">📈 กราฟพัฒนาการน้ำหนัก (Weight Progress)</h2>
+                <p class="text-muted" style="font-size: 0.82rem; margin-top: 2px;">ติดตามแนวโน้มน้ำหนักแบบเรียลไทม์</p>
+              </div>
+              <span class="badge badge-warning font-num" id="weight-chart-badge">-- กก.</span>
+            </div>
+
+            <form id="profile-weight-form" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px;">
+              <input
+                type="number"
+                id="quick-weight-input"
+                class="form-control"
+                step="0.1"
+                min="25"
+                max="300"
+                placeholder="บันทึกน้ำหนักล่าสุด (กก.)"
+                required
+                style="flex: 1; min-width: 150px;"
+              />
+              <button type="submit" class="btn-primary btn-sm">⚖️ อัปเดตกราฟ (+20 EXP)</button>
+            </form>
+
+            <div class="profile-chart-box">
+              <canvas id="weight-chart" aria-label="กราฟเส้นน้ำหนักตัว"></canvas>
+            </div>
+          </section>
+
+          <!-- Badges & Achievements เหรียญตราเรืองแสง -->
+          <section class="card" aria-label="เหรียญตราและความสำเร็จ">
+            <div class="card-header" style="flex-wrap: wrap;">
+              <div>
+                <h2 class="card-title">🏅 Badges &amp; Achievements</h2>
+                <p class="text-muted" style="font-size: 0.82rem; margin-top: 2px;">เหรียญตราเกียรติยศที่ปลดล็อกจากภารกิจและสถิติ</p>
+              </div>
+              <span class="badge badge-primary font-num" id="badges-count-badge">ปลดล็อก 0 / 6</span>
+            </div>
+            <div class="badges-grid" id="badges-grid"></div>
+          </section>
+        </div>
+
+        <!-- 3. ฟอร์มตั้งค่าข้อมูลส่วนตัวและเป้าหมาย -->
         <form id="profile-form" novalidate>
           <!-- ส่วนที่ 1: ข้อมูลส่วนตัว -->
           <section class="card mb-3">
@@ -128,12 +190,12 @@
               <div class="goal-card" data-goal="Health" tabindex="0" role="radio" aria-checked="false">
                 <span class="goal-check">✓</span>
                 <div class="goal-icon">💚</div>
-                <h3 style="font-size: 1.15rem;">Health (สมดุล & แข็งแรง)</h3>
+                <h3 style="font-size: 1.15rem;">Health (สมดุล &amp; แข็งแรง)</h3>
                 <p class="text-muted" style="font-size: 0.88rem;">
                   เน้นรักษาสุขภาพหัวใจ เพิ่มความฟิต ลดความเหนื่อยล้า และคงน้ำหนักตัวให้สมดุล
                 </p>
                 <div class="mt-1">
-                  <span class="badge badge-success">+ สมดุลคาร์ดิโอ & เวท</span>
+                  <span class="badge badge-success">+ สมดุลคาร์ดิโอ &amp; เวท</span>
                 </div>
               </div>
 
@@ -141,12 +203,12 @@
               <div class="goal-card" data-goal="Cut" tabindex="0" role="radio" aria-checked="false">
                 <span class="goal-check">✓</span>
                 <div class="goal-icon">🔥</div>
-                <h3 style="font-size: 1.15rem;">Cut (ลดไขมัน & ลีน)</h3>
+                <h3 style="font-size: 1.15rem;">Cut (ลดไขมัน &amp; ลีน)</h3>
                 <p class="text-muted" style="font-size: 0.88rem;">
                   เน้นเผาผลาญพลังงาน คุมแคลอรี่แบบขาดดุลเล็กน้อย เพื่อลดไขมันส่วนเกินและรักษากล้ามเนื้อ
                 </p>
                 <div class="mt-1">
-                  <span class="badge badge-warning">+ HIIT & โปรตีนสูง</span>
+                  <span class="badge badge-warning">+ HIIT &amp; โปรตีนสูง</span>
                 </div>
               </div>
 
@@ -184,7 +246,12 @@
   <script src="js/ui-effects.js"></script>
   <script>
     (function () {
+      const DASHBOARD_STORAGE_KEY = 'fitcore_dashboard_logs_v1';
+      const QUEST_STORAGE_KEY = 'fitcore_daily_quests_v1';
+
       const form = document.getElementById('profile-form');
+      const weightForm = document.getElementById('profile-weight-form');
+      const quickWeightInput = document.getElementById('quick-weight-input');
       const goalCards = document.querySelectorAll('.goal-card');
       const resetBtn = document.getElementById('reset-form-btn');
       const toastEl = document.getElementById('toast');
@@ -198,6 +265,25 @@
 
       let selectedGoal = 'Health';
       let toastTimer = null;
+      let weightChartInstance = null;
+
+      const CLASS_META = {
+        Health: {
+          icon: '💚',
+          label: '💚 สายอาชีพ: Health Guardian (สมดุล)',
+          cls: 'class-health'
+        },
+        Cut: {
+          icon: '🔥',
+          label: '🔥 สายอาชีพ: Cut Assassin (ลดไขมัน)',
+          cls: 'class-cut'
+        },
+        Bulk: {
+          icon: '💪',
+          label: '💪 สายอาชีพ: Bulk Titan (สร้างกล้ามเนื้อ)',
+          cls: 'class-bulk'
+        }
+      };
 
       /** แสดง Toast แจ้งเตือนมุมขวาล่าง */
       function showToast(msg) {
@@ -207,6 +293,264 @@
         toastTimer = setTimeout(function () {
           toastEl.classList.remove('show');
         }, 2800);
+      }
+
+      /** ดึงวันที่ปัจจุบันรูปแบบ YYYY-MM-DD */
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      /** อ่านหรือสร้างข้อมูลประวัติ Dashboard/น้ำหนักใน localStorage (ใช้ Key เดียวกับ dashboard.js) */
+      function getWeightLogState() {
+        const today = getTodayKey();
+        const user = window.FitCoreData ? window.FitCoreData.getUser() : { weight: 68 };
+
+        try {
+          const raw = localStorage.getItem(DASHBOARD_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed.weightHistory) || !parsed.weightHistory.length) {
+              const base = Number(user.weight) || 68;
+              parsed.weightHistory = [
+                { date: '6 วันก่อน', weight: Number((base + 1.2).toFixed(1)) },
+                { date: '4 วันก่อน', weight: Number((base + 0.8).toFixed(1)) },
+                { date: '2 วันก่อน', weight: Number((base + 0.3).toFixed(1)) },
+                { date: 'วันนี้', weight: base }
+              ];
+              localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(parsed));
+            }
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('ไม่สามารถอ่านประวัติ weightHistory จาก localStorage ได้', err);
+        }
+
+        const baseWeight = Number(user.weight) || 68;
+        const initial = {
+          lastDate: today,
+          foodLogs: [],
+          completedWorkouts: [],
+          aiPlan: null,
+          weightHistory: [
+            { date: '6 วันก่อน', weight: Number((baseWeight + 1.2).toFixed(1)) },
+            { date: '4 วันก่อน', weight: Number((baseWeight + 0.8).toFixed(1)) },
+            { date: '2 วันก่อน', weight: Number((baseWeight + 0.3).toFixed(1)) },
+            { date: 'วันนี้', weight: baseWeight }
+          ]
+        };
+        try {
+          localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(initial));
+        } catch (err) {
+          console.warn('ไม่สามารถบันทึก weightHistory เริ่มต้นได้', err);
+        }
+        return initial;
+      }
+
+      /** บันทึกจุดน้ำหนักใหม่ลง localStorage (คงโครงสร้างเดียวกับ dashboard.js) */
+      function appendWeightEntry(newWeight) {
+        const state = getWeightLogState();
+        const label = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        state.weightHistory.push({ date: label, weight: Number(Number(newWeight).toFixed(1)) });
+        if (state.weightHistory.length > 10) {
+          state.weightHistory.shift();
+        }
+        try {
+          localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('ไม่สามารถบันทึกข้อมูลน้ำหนักลง localStorage ได้', err);
+        }
+        return state;
+      }
+
+      /** สร้าง/อัปเดตกราฟเส้นน้ำหนัก (Chart.js สีส้มนีออน #FF6B00 + ไล่สีจางๆ ด้านล่างเส้น) */
+      function renderWeightChart() {
+        const canvas = document.getElementById('weight-chart');
+        const badgeEl = document.getElementById('weight-chart-badge');
+        const state = getWeightLogState();
+        const history = state.weightHistory || [];
+
+        if (badgeEl && history.length) {
+          const latest = history[history.length - 1].weight;
+          badgeEl.textContent = latest + ' กก.';
+        }
+
+        if (!canvas || typeof window.Chart === 'undefined') return;
+
+        const labels = history.map(function (entry) { return entry.date; });
+        const dataPoints = history.map(function (entry) { return entry.weight; });
+
+        if (weightChartInstance) {
+          weightChartInstance.data.labels = labels;
+          weightChartInstance.data.datasets[0].data = dataPoints;
+          weightChartInstance.update();
+          return;
+        }
+
+        weightChartInstance = new window.Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'น้ำหนักตัว (กก.)',
+                data: dataPoints,
+                borderColor: '#FF6B00',
+                backgroundColor: function (context) {
+                  const chart = context.chart;
+                  const ctx = chart.ctx;
+                  const chartArea = chart.chartArea;
+                  if (!chartArea) {
+                    return 'rgba(255, 107, 0, 0.2)';
+                  }
+                  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                  gradient.addColorStop(0, 'rgba(255, 107, 0, 0.42)');
+                  gradient.addColorStop(0.55, 'rgba(255, 107, 0, 0.14)');
+                  gradient.addColorStop(1, 'rgba(255, 107, 0, 0.0)');
+                  return gradient;
+                },
+                borderWidth: 3,
+                pointBackgroundColor: '#FFB800',
+                pointBorderColor: '#FF6B00',
+                pointBorderWidth: 2,
+                pointRadius: 4.5,
+                pointHoverRadius: 7,
+                pointHoverBackgroundColor: '#FFFFFF',
+                pointHoverBorderColor: '#FF6B00',
+                tension: 0.35,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              intersect: false,
+              mode: 'index'
+            },
+            plugins: {
+              legend: {
+                labels: {
+                  color: '#F8FAFC',
+                  font: { family: 'Prompt' }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(11, 15, 25, 0.94)',
+                titleColor: '#F8FAFC',
+                bodyColor: '#FFB800',
+                borderColor: 'rgba(255, 107, 0, 0.5)',
+                borderWidth: 1,
+                padding: 10
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: '#94A3B8', font: { family: 'Prompt', size: 11 } },
+                grid: { color: 'rgba(148, 163, 184, 0.08)' }
+              },
+              y: {
+                ticks: { color: '#94A3B8', font: { family: 'Rajdhani', size: 12 } },
+                grid: { color: 'rgba(148, 163, 184, 0.1)' }
+              }
+            }
+          }
+        });
+      }
+
+      /** แสดงผล Badges & Achievements เป็นไอคอนเหรียญตราเรืองแสง */
+      function renderBadges(user) {
+        const grid = document.getElementById('badges-grid');
+        const countBadge = document.getElementById('badges-count-badge');
+        if (!grid) return;
+
+        const state = getWeightLogState();
+        let completedQuestCount = 0;
+        try {
+          const qRaw = localStorage.getItem(QUEST_STORAGE_KEY);
+          if (qRaw) {
+            const qParsed = JSON.parse(qRaw);
+            if (qParsed && Array.isArray(qParsed.completedIds)) {
+              completedQuestCount = qParsed.completedIds.length;
+            }
+          }
+        } catch (err) {
+          completedQuestCount = 0;
+        }
+
+        const level = Number(user.level) || 1;
+        const streak = Number(user.streak) || 0;
+        const weightEntries = (state.weightHistory || []).length;
+
+        const badges = [
+          {
+            icon: '🛡️',
+            glow: 'glow-cyan',
+            title: 'First Awakening',
+            desc: 'สร้างตัวละครและเข้าสู่โลก FitCore RPG',
+            unlocked: true
+          },
+          {
+            icon: '🔥',
+            glow: 'glow-orange',
+            title: 'Streak Flame',
+            desc: 'รักษาสถิติต่อเนื่องครบ 3 วันขึ้นไป',
+            unlocked: streak >= 3
+          },
+          {
+            icon: '⚔️',
+            glow: 'glow-green',
+            title: 'Silver Striker',
+            desc: 'เลื่อนขั้นตัวละครถึง Level 4',
+            unlocked: level >= 4
+          },
+          {
+            icon: '⚖️',
+            glow: 'glow-orange',
+            title: 'Weight Tracker',
+            desc: 'บันทึกกราฟน้ำหนักครบ 4 จุดขึ้นไป',
+            unlocked: weightEntries >= 4
+          },
+          {
+            icon: '🎯',
+            glow: 'glow-purple',
+            title: 'Quest Hunter',
+            desc: 'ทำภารกิจประจำวันสำเร็จอย่างน้อย 1 เควส',
+            unlocked: completedQuestCount >= 1 || level >= 5
+          },
+          {
+            icon: '👑',
+            glow: 'glow-gold',
+            title: 'Gold Guardian',
+            desc: 'ไต่ระดับตัวละครถึง Level 7',
+            unlocked: level >= 7
+          }
+        ];
+
+        const unlockedTotal = badges.filter(function (b) { return b.unlocked; }).length;
+        if (countBadge) {
+          countBadge.textContent = 'ปลดล็อก ' + unlockedTotal + ' / ' + badges.length;
+        }
+
+        grid.innerHTML = badges.map(function (badge) {
+          const stateClass = badge.unlocked ? 'unlocked' : 'locked';
+          const statusTag = badge.unlocked
+            ? '<span class="badge badge-warning" style="font-size: 0.72rem; padding: 2px 9px;">✨ ปลดล็อกแล้ว</span>'
+            : '<span class="badge" style="font-size: 0.72rem; padding: 2px 9px; background: rgba(255,255,255,0.05); color: var(--text-muted); border-color: var(--border-color);">🔒 ยังไม่ปลดล็อก</span>';
+
+          return (
+            '<article class="achievement-card ' + stateClass + '">' +
+              '<div class="badge-medal-icon ' + badge.glow + '" aria-hidden="true">' + badge.icon + '</div>' +
+              '<div class="achievement-title">' + badge.title + '</div>' +
+              '<p class="achievement-desc">' + badge.desc + '</p>' +
+              statusTag +
+            '</article>'
+          );
+        }).join('');
       }
 
       /** เลือกการ์ดเป้าหมายและอัปเดตสถานะ UI */
@@ -264,22 +608,38 @@
         }
       }
 
-      /** อัปเดตการ์ดสรุปตัวละครด้านบนจากข้อมูลใน localStorage */
+      /** อัปเดตการ์ดสรุปตัวละครและป้ายสายอาชีพด้านบนจากข้อมูลใน localStorage */
       function renderSummary(user) {
+        const goal = user.goal || 'Health';
+        const meta = CLASS_META[goal] || CLASS_META.Health;
+
         document.getElementById('summary-name').textContent = user.name || 'นักรบฟิตคอร์';
         document.getElementById('summary-level').textContent = 'Lv. ' + (user.level || 1);
         document.getElementById('summary-rank').textContent = user.rank || 'Bronze Novice';
-        document.getElementById('summary-goal').textContent = user.goal || 'Health';
+        document.getElementById('summary-goal').textContent = goal;
         document.getElementById('summary-streak').textContent = user.streak || 0;
+
+        const avatarEl = document.getElementById('summary-avatar-icon');
+        if (avatarEl) avatarEl.textContent = meta.icon;
+
+        const classBadgeEl = document.getElementById('summary-class-badge');
+        if (classBadgeEl) {
+          classBadgeEl.textContent = meta.label;
+          classBadgeEl.className = 'profile-class-badge ' + meta.cls;
+        }
 
         const maxExp = user.maxExp || 500;
         const exp = user.exp || 0;
         const pct = Math.min(100, Math.round((exp / maxExp) * 100));
         document.getElementById('summary-exp-text').textContent = exp + ' / ' + maxExp + ' EXP';
         document.getElementById('summary-exp-bar').style.width = pct + '%';
+
+        if (quickWeightInput && user.weight) {
+          quickWeightInput.value = user.weight;
+        }
       }
 
-      /** โหลดข้อมูลผู้ใช้จาก localStorage มาใส่ลงฟอร์ม */
+      /** โหลดข้อมูลผู้ใช้จาก localStorage มาใส่ลงฟอร์ม + กราฟ + เหรียญตรา */
       function loadProfile() {
         const user = FitCoreData.getUser();
         nameInput.value = user.name || '';
@@ -292,6 +652,8 @@
         setGoalSelection(user.goal || 'Health');
         renderSummary(user);
         updateCalculatedStats();
+        renderWeightChart();
+        renderBadges(user);
       }
 
       // ผูก Event คลิกและการกดคีย์บอร์ดกับการ์ดเป้าหมาย
@@ -318,6 +680,34 @@
         loadProfile();
         showToast('คืนค่าข้อมูลล่าสุดเรียบร้อย');
       });
+
+      // ฟอร์มอัปเดตน้ำหนักบนการ์ดกราฟโดยตรง (+20 EXP เช่นเดียวกับ Dashboard)
+      if (weightForm) {
+        weightForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const newWeight = parseFloat(quickWeightInput.value);
+          if (isNaN(newWeight) || newWeight < 25 || newWeight > 300) {
+            showToast('กรุณากรอกน้ำหนักที่ถูกต้อง (25 - 300 กก.)');
+            quickWeightInput.focus();
+            return;
+          }
+
+          FitCoreData.saveUser({ weight: newWeight });
+          const updatedUser = FitCoreData.addExp(20);
+          appendWeightEntry(newWeight);
+
+          weightInput.value = newWeight;
+          updateCalculatedStats();
+          renderSummary(updatedUser);
+          renderWeightChart();
+          renderBadges(updatedUser);
+
+          if (window.FitCoreNav) {
+            window.FitCoreNav.refresh();
+          }
+          showToast('⚖️ อัปเดตน้ำหนัก ' + newWeight + ' กก. แล้ว (+20 EXP)');
+        });
+      }
 
       // บันทึกข้อมูลลง localStorage เมื่อกด Submit
       form.addEventListener('submit', function (e) {
@@ -349,6 +739,7 @@
           return;
         }
 
+        const previousUser = FitCoreData.getUser();
         const updatedUser = FitCoreData.saveUser({
           name: name,
           age: age,
@@ -361,7 +752,14 @@
           isProfileComplete: true
         });
 
+        // หากน้ำหนักเปลี่ยน อัปเดตกราฟ Chart.js ทันที
+        if (Number(previousUser.weight) !== Number(weight)) {
+          appendWeightEntry(weight);
+          renderWeightChart();
+        }
+
         renderSummary(updatedUser);
+        renderBadges(updatedUser);
         if (window.FitCoreNav) {
           window.FitCoreNav.refresh();
         }
@@ -373,4 +771,3 @@
   </script>
 </body>
 </html>
-
