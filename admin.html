@@ -7,15 +7,29 @@
   <!-- เรียกใช้ Design System กลางของทีม (ห้ามแก้ไขไฟล์กลาง) -->
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* สไตล์เฉพาะหน้า Admin Dashboard ต่อยอดจาก css/style.css */
+    /* สไตล์เฉพาะหน้า Admin Control Center (Dark Mode) ต่อยอดจาก css/style.css */
+    .control-deck-card {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
     .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
       display: flex;
       align-items: center;
       gap: 14px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
     .kpi-icon {
@@ -27,8 +41,8 @@
       justify-content: center;
       font-size: 1.45rem;
       flex-shrink: 0;
-      border: 1px solid var(--border-light);
-      background: var(--bg-main);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(7, 11, 20, 0.55);
     }
 
     .kpi-value {
@@ -44,11 +58,12 @@
       margin-top: 2px;
     }
 
-    /* กล่อง AI Content Generator */
+    /* 1. AI Content Generator Panel & ปุ่มสีส้ม Gradient + Spinner Animation */
     .ai-gen-card {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(18, 30, 56, 0.95) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 28px rgba(0, 212, 255, 0.1);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(24, 24, 42, 0.78) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(249, 115, 22, 0.38);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), 0 0 28px rgba(249, 115, 22, 0.08);
     }
 
     .ai-gen-grid {
@@ -64,21 +79,81 @@
     }
 
     .ai-gen-box {
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
+      background: rgba(7, 11, 20, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: var(--radius-md);
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: border-color var(--transition-fast);
+    }
+
+    .ai-gen-box:hover {
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-ai-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 20px;
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #FB923C 0%, #F97316 52%, #EA580C 100%);
+      color: #070B14;
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.32);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .btn-ai-orange:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow: 0 8px 26px rgba(249, 115, 22, 0.48);
+    }
+
+    .btn-ai-orange:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-ai-orange:disabled {
+      cursor: wait;
+      opacity: 0.9;
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(7, 11, 20, 0.25);
+      border-top-color: #070B14;
+      animation: aiSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .btn-ai-orange.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes aiSpin {
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .ai-result-banner {
       margin-top: 16px;
       padding: 14px 16px;
       border-radius: var(--radius-md);
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
       color: #BBF7D0;
       font-size: 0.9rem;
       display: none;
@@ -90,6 +165,73 @@
 
     .ai-result-banner.show {
       display: flex;
+    }
+
+    /* 3. System Prompt Box (ตั้งค่าบุคลิก AI Coach) */
+    .system-prompt-card {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+
+    .prompt-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .prompt-preset-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(7, 11, 20, 0.55);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .prompt-preset-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .system-prompt-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 14px 16px;
+      background: #060A13;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.93rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .system-prompt-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .system-prompt-textarea:focus {
+      background: #050811;
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 0 24px rgba(0, 212, 255, 0.26);
+    }
+
+    .prompt-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
     }
 
     /* แถบ Filter สลับดูส่วนต่างๆ */
@@ -106,8 +248,8 @@
       gap: 8px;
       padding: 9px 16px;
       border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.5);
       color: var(--text-secondary);
       font-family: var(--font-heading);
       font-size: 0.9rem;
@@ -116,12 +258,12 @@
     }
 
     .section-tab-btn:hover {
-      border-color: var(--border-light);
+      border-color: rgba(56, 189, 248, 0.4);
       color: var(--text-primary);
     }
 
     .section-tab-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(0, 212, 255, 0.1));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(0, 212, 255, 0.08));
       border-color: var(--accent-cyan);
       color: var(--accent-cyan);
     }
@@ -133,7 +275,13 @@
       font-size: 0.75rem;
     }
 
-    /* ตารางจัดการข้อมูล */
+    /* 2. Data Tables: พื้นหลังโปร่งใส ขอบบาง ไม่มีเส้นตารางทึบ พร้อมปุ่มจัดการ + Hover */
+    .admin-panel-section {
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
     .toolbar-row {
       display: flex;
       flex-wrap: wrap;
@@ -155,20 +303,24 @@
       min-width: 200px;
       max-width: 280px;
       padding: 9px 12px;
+      background: rgba(7, 11, 20, 0.55);
+      border-color: rgba(148, 163, 184, 0.18);
     }
 
     .select-sm {
       width: auto;
       min-width: 145px;
       padding: 9px 12px;
+      background: rgba(7, 11, 20, 0.55);
+      border-color: rgba(148, 163, 184, 0.18);
     }
 
     .table-responsive {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: var(--radius-md);
-      background: var(--bg-main);
+      background: transparent;
     }
 
     .admin-table {
@@ -176,28 +328,36 @@
       border-collapse: collapse;
       min-width: 720px;
       font-size: 0.9rem;
+      background: transparent;
     }
 
     .admin-table th,
     .admin-table td {
-      padding: 13px 14px;
+      padding: 14px 16px;
       text-align: left;
-      border-bottom: 1px solid var(--border-color);
+      border: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
       vertical-align: middle;
+      background: transparent;
     }
 
     .admin-table th {
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.28);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
       color: var(--text-secondary);
       font-family: var(--font-heading);
       font-weight: 500;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+    }
+
+    .admin-table tbody tr {
+      transition: background-color var(--transition-fast);
     }
 
     .admin-table tbody tr:hover {
-      background: rgba(22, 32, 54, 0.65);
+      background: rgba(56, 189, 248, 0.06);
     }
 
     .admin-table tbody tr:last-child td {
@@ -211,6 +371,18 @@
       flex-wrap: wrap;
     }
 
+    .action-btns .btn-outline {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .action-btns .btn-outline:hover {
+      transform: translateY(-1px);
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 4px 12px rgba(0, 212, 255, 0.18);
+    }
+
     .btn-danger-outline {
       display: inline-flex;
       align-items: center;
@@ -218,8 +390,8 @@
       gap: 5px;
       padding: 6px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      background: rgba(239, 68, 68, 0.08);
       color: #FCA5A5;
       font-family: var(--font-heading);
       font-size: 0.82rem;
@@ -228,9 +400,11 @@
     }
 
     .btn-danger-outline:hover {
-      background: rgba(239, 68, 68, 0.24);
+      transform: translateY(-1px);
+      background: rgba(239, 68, 68, 0.22);
       border-color: var(--danger);
       color: #FEE2E2;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.22);
     }
 
     .btn-success-outline {
@@ -240,8 +414,8 @@
       gap: 5px;
       padding: 6px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      background: rgba(34, 197, 94, 0.08);
       color: #86EFAC;
       font-family: var(--font-heading);
       font-size: 0.82rem;
@@ -250,31 +424,38 @@
     }
 
     .btn-success-outline:hover {
-      background: rgba(34, 197, 94, 0.22);
+      transform: translateY(-1px);
+      background: rgba(34, 197, 94, 0.2);
       border-color: var(--success);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
     }
 
     .role-select {
       padding: 6px 10px;
       border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
+      background: rgba(7, 11, 20, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       color: var(--text-primary);
       font-family: var(--font-body);
       font-size: 0.84rem;
       outline: none;
       cursor: pointer;
+      transition: border-color var(--transition-fast);
     }
 
+    .role-select:hover,
     .role-select:focus {
       border-color: var(--accent-cyan);
     }
 
-    /* ส่วน Global Chat Moderation */
+    /* ส่วน Global Chat Moderation (โปร่งใส ขอบบาง ไม่มีเส้นทึบ) */
     .chat-mod-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      background: transparent;
+      overflow: hidden;
     }
 
     .chat-mod-item {
@@ -284,15 +465,26 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      transition: border-color var(--transition-fast);
+      background: transparent;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      transition: background-color var(--transition-fast);
+    }
+
+    .chat-mod-item:last-child {
+      border-bottom: none;
+    }
+
+    .chat-mod-item:hover {
+      background: rgba(56, 189, 248, 0.05);
     }
 
     .chat-mod-item.flagged {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.08), var(--bg-main));
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.09), transparent 70%);
+      box-shadow: inset 3px 0 0 rgba(239, 68, 68, 0.75);
+    }
+
+    .chat-mod-item.flagged:hover {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(56, 189, 248, 0.03) 75%);
     }
 
     .chat-mod-content {
@@ -462,8 +654,9 @@
                   <option value="Core">Core (แกนกลางลำตัว)</option>
                 </select>
               </div>
-              <button type="button" class="btn-primary btn-block" id="btn-ai-gen-workout">
-                ✨ สั่ง AI สร้างท่าออกกำลังกายใหม่
+              <button type="button" class="btn-ai-orange" id="btn-ai-gen-workout">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-label">✨ สั่ง AI สร้างท่าออกกำลังกายใหม่</span>
               </button>
             </div>
 
@@ -482,8 +675,9 @@
                   <option value="Bulk">Bulk (เพิ่มกล้ามเนื้อ พลังงานสูง)</option>
                 </select>
               </div>
-              <button type="button" class="btn-primary btn-block" id="btn-ai-gen-meal">
-                ✨ สั่ง AI สร้างเมนูอาหารใหม่
+              <button type="button" class="btn-ai-orange" id="btn-ai-gen-meal">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-label">✨ สั่ง AI สร้างเมนูอาหารใหม่</span>
               </button>
             </div>
           </div>
@@ -492,6 +686,55 @@
           <div id="ai-result-banner" class="ai-result-banner" role="status" aria-live="polite">
             <span id="ai-result-text"></span>
             <span class="badge badge-success">เพิ่มเข้าตารางเรียบร้อย ✓</span>
+          </div>
+        </section>
+
+        <!-- 2. System Prompt Box: ตั้งค่าบุคลิก AI Coach -->
+        <section class="card system-prompt-card mb-3" aria-labelledby="system-prompt-title">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="system-prompt-title">🧠 ตั้งค่าบุคลิก AI Coach (System Prompt Box)</h2>
+              <p class="text-muted" style="font-size: 0.85rem; margin-top: 4px;">
+                กำหนดโทนเสียง สไตล์การแนะนำ และกฎการทำงานของ AI Personal Coach (บันทึกลง <code>localStorage</code>)
+              </p>
+            </div>
+            <span class="badge badge-primary" id="system-prompt-status">● Prompt Active</span>
+          </div>
+
+          <div class="prompt-presets-row" aria-label="ตัวเลือกบุคลิก AI ด่วน">
+            <button type="button" class="prompt-preset-btn" data-prompt-preset="คุณคือ FitCore AI Coach เทรนเนอร์ส่วนตัวสาย RPG ที่เป็นกันเอง อธิบายเข้าใจง่าย อ้างอิงค่า BMI/TDEE ของผู้เล่นเสมอ และให้กำลังใจทุกครั้งที่ตอบ">
+              🛡️ โค้ชสายสมดุล (ค่าเริ่มต้น)
+            </button>
+            <button type="button" class="prompt-preset-btn" data-prompt-preset="คุณคือ Drill Sergeant Coach เทรนเนอร์สายลุยเข้มข้น พูดตรง กระชับ ดุดันอย่างสร้างสรรค์ เน้นความมีวินัยและท้าทายให้เก็บ EXP สูงสุดทุกวัน">
+              🔥 เทรนเนอร์สายลุยเข้มข้น
+            </button>
+            <button type="button" class="prompt-preset-btn" data-prompt-preset="คุณคือ Sports Nutritionist Coach ผู้เชี่ยวชาญด้านโภชนาการและวิทยาศาสตร์การกีฬา ตอบเป็นข้อๆ พร้อมสัดส่วนโปรตีน คาร์บ ไขมัน และหลักฐานทางกายภาพที่ชัดเจน">
+              🧬 สายวิทยาศาสตร์ &amp; โภชนาการ
+            </button>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="ai-system-prompt">System Prompt / คำสั่งกำหนดบุคลิก AI Coach</label>
+            <textarea
+              id="ai-system-prompt"
+              class="system-prompt-textarea"
+              rows="4"
+              placeholder="พิมพ์คำสั่งกำหนดบุคลิก โทนการพูด และหลักการให้คำแนะนำของ AI Coach..."
+            ></textarea>
+          </div>
+
+          <div class="prompt-footer-bar">
+            <span class="text-muted" style="font-size: 0.8rem;" id="system-prompt-meta">
+              คลิกที่ช่องข้อความเพื่อแก้ไข (ขอบจะเรืองแสงสีฟ้า)
+            </span>
+            <div class="action-btns">
+              <button type="button" class="btn-outline btn-sm" id="btn-reset-system-prompt">
+                ↺ คืนค่าเริ่มต้น
+              </button>
+              <button type="button" class="btn-primary btn-sm" id="btn-save-system-prompt">
+                💾 บันทึกบุคลิก AI
+              </button>
+            </div>
           </div>
         </section>
 
