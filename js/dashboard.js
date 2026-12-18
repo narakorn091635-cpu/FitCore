@@ -170,6 +170,60 @@
     if (weightInput && !weightInput.value) {
       weightInput.value = user.weight;
     }
+
+    // อัปเดต Top Player Status Bar
+    const playerAvatarEl = document.getElementById('player-avatar');
+    const playerNameEl = document.getElementById('player-name');
+    const playerLvEl = document.getElementById('player-lv');
+    const playerExpTextEl = document.getElementById('player-exp-text');
+    const playerExpBarEl = document.getElementById('player-exp-bar');
+    const playerStreakEl = document.getElementById('player-streak');
+
+    if (playerAvatarEl) playerAvatarEl.textContent = user.avatar || '⚔️';
+    if (playerNameEl) playerNameEl.textContent = user.name || 'นักรบ FitCore';
+    const level = user.level || 1;
+    const exp = user.exp || 0;
+    const nextExp = level * 100;
+    const expPct = Math.min(100, Math.round((exp / nextExp) * 100));
+    if (playerLvEl) playerLvEl.textContent = 'LV ' + level;
+    if (playerExpTextEl) playerExpTextEl.textContent = exp + ' / ' + nextExp + ' EXP';
+    if (playerExpBarEl) playerExpBarEl.style.width = expPct + '%';
+    if (playerStreakEl) playerStreakEl.textContent = '🔥 ' + (user.streak || 0) + ' วันติด';
+
+    // อัปเดต Circular Progress Ring
+    const ringCircle = document.getElementById('cal-ring-circle');
+    const ringKcal = document.getElementById('cal-ring-kcal');
+    const ringTarget = document.getElementById('cal-ring-target');
+    if (ringCircle) {
+      const circumference = 414.69;
+      const offset = circumference - (percent / 100) * circumference;
+      ringCircle.style.strokeDashoffset = offset;
+    }
+    if (ringKcal) ringKcal.textContent = totalCalories.toLocaleString();
+    if (ringTarget) ringTarget.textContent = '/ ' + metrics.targetCalories.toLocaleString() + ' kcal';
+
+    // อัปเดตหลอด Macro (โปรตีน 30%, คาร์บ 45%, ไขมัน 25% ของแคลอรี่)
+    const targetP = Math.round((metrics.targetCalories * 0.3) / 4);
+    const targetC = Math.round((metrics.targetCalories * 0.45) / 4);
+    const targetF = Math.round((metrics.targetCalories * 0.25) / 9);
+    const curP = Math.round((totalCalories * 0.3) / 4);
+    const curC = Math.round((totalCalories * 0.45) / 4);
+    const curF = Math.round((totalCalories * 0.25) / 9);
+
+    const pText = document.getElementById('macro-protein-text');
+    const pBar = document.getElementById('macro-protein-bar');
+    if (pText) pText.textContent = curP + ' / ' + targetP + ' g';
+    if (pBar) pBar.style.width = Math.min(100, Math.round((curP / targetP) * 100)) + '%';
+
+    const cText = document.getElementById('macro-carbs-text');
+    const cBar = document.getElementById('macro-carbs-bar');
+    if (cText) cText.textContent = curC + ' / ' + targetC + ' g';
+    if (cBar) cBar.style.width = Math.min(100, Math.round((curC / targetC) * 100)) + '%';
+
+    const fText = document.getElementById('macro-fat-text');
+    const fBar = document.getElementById('macro-fat-bar');
+    if (fText) fText.textContent = curF + ' / ' + targetF + ' g';
+    if (fBar) fBar.style.width = Math.min(100, Math.round((curF / targetF) * 100)) + '%';
   }
 
   /** สุ่มเลือกข้อมูลจาก Array */
@@ -228,17 +282,18 @@
         totalExp += Number(w.expReward) || 0;
         const isDone = state.completedWorkouts.indexOf(w.id) !== -1;
         return (
-          '<tr style="border-bottom: 1px solid var(--border-color);">' +
-            '<td style="padding: 10px 6px; font-weight: 500;">' + w.name + '</td>' +
-            '<td style="padding: 10px 6px;">' + w.sets + ' เซ็ต</td>' +
-            '<td style="padding: 10px 6px;">' + w.reps + '</td>' +
-            '<td style="padding: 10px 6px; color: var(--accent-cyan); font-weight: 600;">+' + w.expReward + '</td>' +
-            '<td style="padding: 10px 6px; text-align: right;">' +
-              '<button type="button" class="' + (isDone ? 'btn-outline' : 'btn-primary') + ' btn-sm btn-complete-workout" data-id="' + w.id + '" data-exp="' + w.expReward + '" ' + (isDone ? 'disabled' : '') + '>' +
-                (isDone ? 'สำเร็จแล้ว ✓' : 'ทำสำเร็จ') +
-              '</button>' +
-            '</td>' +
-          '</tr>'
+          '<div class="workout-mission-card ' + (isDone ? 'mission-completed' : '') + '" data-mission-id="' + w.id + '">' +
+            '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">' +
+              '<strong style="font-size: 0.98rem;">' + w.name + '</strong>' +
+              '<span class="badge badge-primary">+' + w.expReward + ' EXP</span>' +
+            '</div>' +
+            '<div class="text-muted" style="font-size: 0.82rem; margin-bottom: 10px;">' +
+              w.sets + ' เซ็ต • ' + w.reps +
+            '</div>' +
+            '<button type="button" class="' + (isDone ? 'btn-outline' : 'btn-primary') + ' btn-sm btn-block btn-complete-workout" data-id="' + w.id + '" data-exp="' + w.expReward + '" ' + (isDone ? 'disabled' : '') + '>' +
+              (isDone ? 'สำเร็จแล้ว ✓' : '+ ทำภารกิจสำเร็จ (+' + w.expReward + ' EXP)') +
+            '</button>' +
+          '</div>'
         );
       })
       .join('');
@@ -374,7 +429,24 @@
         saveDashboardState(state);
         window.FitCoreData.addExp(exp);
         if (window.FitCoreNav) window.FitCoreNav.refresh();
-        renderAiPlan(state.aiPlan);
+
+        // แอนิเมชันการ์ดเปลี่ยนเป็นกรอบสีเขียว + เด้งตัวเลข +EXP ลอยขึ้นมา
+        const card = btn.closest('.workout-mission-card');
+        if (card) {
+          card.classList.add('mission-completed');
+          const popup = document.createElement('span');
+          popup.className = 'floating-exp-popup';
+          popup.textContent = '+' + exp + ' EXP';
+          card.appendChild(popup);
+          setTimeout(function () {
+            popup.remove();
+          }, 1150);
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'สำเร็จแล้ว ✓';
+        btn.className = 'btn-outline btn-sm btn-block btn-complete-workout';
+        renderHealthCard();
       }
     });
 
