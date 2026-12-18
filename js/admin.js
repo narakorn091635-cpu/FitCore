@@ -15,6 +15,10 @@
 
   const MEMBERS_STORAGE_KEY = 'fitcore_admin_members_v1';
   const COMMUNITY_STORAGE_KEY = 'fitcore_community_v1';
+  const SYSTEM_PROMPT_STORAGE_KEY = 'fitcore_ai_system_prompt_v1';
+
+  const DEFAULT_SYSTEM_PROMPT =
+    'คุณคือ FitCore AI Coach เทรนเนอร์ส่วนตัวสาย RPG ที่เป็นกันเอง อธิบายเข้าใจง่าย อ้างอิงค่า BMI/TDEE ของผู้เล่นเสมอ และให้กำลังใจทุกครั้งที่ตอบ';
 
   // รายชื่อสมาชิกเริ่มต้นสำหรับแผงผู้ดูแลระบบ
   const DEFAULT_MEMBERS = [
@@ -224,14 +228,26 @@
     banner.classList.add('show');
   }
 
+  function setAiButtonLoading(btn, isLoading, loadingText, defaultText) {
+    if (!btn) return;
+    const labelEl = btn.querySelector ? btn.querySelector('.btn-label') : null;
+    btn.disabled = isLoading;
+    btn.classList.toggle('is-loading', isLoading);
+    if (labelEl) {
+      labelEl.textContent = isLoading ? loadingText : defaultText;
+    } else {
+      btn.textContent = isLoading ? loadingText : defaultText;
+    }
+  }
+
   function generateWorkoutByAI() {
     const btn = document.getElementById('btn-ai-gen-workout');
     const categoryChoice = document.getElementById('ai-workout-category').value;
     if (!btn || btn.disabled) return;
 
-    const originalLabel = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ AI กำลังออกแบบท่าออกกำลังกาย...';
+    const labelEl = btn.querySelector ? btn.querySelector('.btn-label') : null;
+    const originalLabel = labelEl ? labelEl.textContent : btn.textContent;
+    setAiButtonLoading(btn, true, 'AI กำลังออกแบบท่าออกกำลังกาย...', originalLabel);
 
     setTimeout(function () {
       const data = window.FitCoreData.getData();
@@ -283,8 +299,7 @@
       );
       showToast('✨ AI เพิ่มท่า "' + newWorkout.name + '" เข้าคลังแล้ว!');
 
-      btn.disabled = false;
-      btn.textContent = originalLabel;
+      setAiButtonLoading(btn, false, '', originalLabel);
     }, 450);
   }
 
@@ -293,9 +308,9 @@
     const goalChoice = document.getElementById('ai-meal-goal').value;
     if (!btn || btn.disabled) return;
 
-    const originalLabel = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ AI กำลังคำนวณสารอาหารเมนูใหม่...';
+    const labelEl = btn.querySelector ? btn.querySelector('.btn-label') : null;
+    const originalLabel = labelEl ? labelEl.textContent : btn.textContent;
+    setAiButtonLoading(btn, true, 'AI กำลังคำนวณสารอาหารเมนูใหม่...', originalLabel);
 
     setTimeout(function () {
       const data = window.FitCoreData.getData();
@@ -343,8 +358,7 @@
       );
       showToast('✨ AI เพิ่มเมนู "' + newMeal.name + '" เข้าคลังแล้ว!');
 
-      btn.disabled = false;
-      btn.textContent = originalLabel;
+      setAiButtonLoading(btn, false, '', originalLabel);
     }, 450);
   }
 
@@ -835,7 +849,56 @@
   }
 
   /* ==========================================================================
-     6. สลับแท็บแสดงผล & ผูก Event Listeners
+     6. System Prompt Box (ตั้งค่าบุคลิก AI Coach)
+     ========================================================================== */
+  function loadSystemPrompt() {
+    const textarea = document.getElementById('ai-system-prompt');
+    const metaEl = document.getElementById('system-prompt-meta');
+    if (!textarea) return;
+
+    let promptValue = DEFAULT_SYSTEM_PROMPT;
+    try {
+      const saved = localStorage.getItem(SYSTEM_PROMPT_STORAGE_KEY);
+      if (saved && saved.trim()) {
+        promptValue = saved;
+      }
+    } catch (err) {
+      console.warn('Admin: ไม่สามารถอ่าน System Prompt จาก localStorage ได้', err);
+    }
+
+    textarea.value = promptValue;
+    if (metaEl) {
+      metaEl.textContent = 'ความยาวปัจจุบัน: ' + promptValue.length + ' ตัวอักษร (บันทึกลง localStorage)';
+    }
+  }
+
+  function saveSystemPrompt(customText) {
+    const textarea = document.getElementById('ai-system-prompt');
+    const metaEl = document.getElementById('system-prompt-meta');
+    if (!textarea) return;
+
+    const value = (typeof customText === 'string' ? customText : textarea.value).trim() || DEFAULT_SYSTEM_PROMPT;
+    textarea.value = value;
+
+    try {
+      localStorage.setItem(SYSTEM_PROMPT_STORAGE_KEY, value);
+    } catch (err) {
+      console.error('Admin: บันทึก System Prompt ไม่สำเร็จ', err);
+    }
+
+    if (metaEl) {
+      metaEl.textContent = 'บันทึกบุคลิก AI ล่าสุดแล้ว (' + value.length + ' ตัวอักษร)';
+    }
+    showToast('🧠 บันทึกการตั้งค่าบุคลิก AI Coach เรียบร้อยแล้ว');
+  }
+
+  function resetSystemPrompt() {
+    saveSystemPrompt(DEFAULT_SYSTEM_PROMPT);
+    showToast('↺ คืนค่า System Prompt เริ่มต้นเรียบร้อยแล้ว');
+  }
+
+  /* ==========================================================================
+     7. สลับแท็บแสดงผล & ผูก Event Listeners
      ========================================================================== */
   function setActiveSection(section) {
     activeSection = section;
@@ -914,6 +977,24 @@
     document.getElementById('btn-clean-flagged').addEventListener('click', cleanAllFlaggedMessages);
     document.getElementById('btn-simulate-spam').addEventListener('click', simulateSpamMessage);
 
+    // System Prompt Box buttons
+    const savePromptBtn = document.getElementById('btn-save-system-prompt');
+    const resetPromptBtn = document.getElementById('btn-reset-system-prompt');
+    if (savePromptBtn) {
+      savePromptBtn.addEventListener('click', function () {
+        saveSystemPrompt();
+      });
+    }
+    if (resetPromptBtn) {
+      resetPromptBtn.addEventListener('click', resetSystemPrompt);
+    }
+    document.querySelectorAll('[data-prompt-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const preset = btn.getAttribute('data-prompt-preset');
+        if (preset) saveSystemPrompt(preset);
+      });
+    });
+
     // Event Delegation สำหรับปุ่มในตารางและรายการแชท
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('[data-action]');
@@ -941,6 +1022,7 @@
 
   /** เริ่มต้นการทำงานของหน้า Admin Dashboard */
   function init() {
+    loadSystemPrompt();
     renderWorkoutsTable();
     renderMealsTable();
     renderMembersTable();
